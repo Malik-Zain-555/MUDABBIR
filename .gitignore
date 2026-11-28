@@ -1,0 +1,5 @@
+.env
+backend/wallet/
+database/wallet/
+__pycache__/
+.venv/
