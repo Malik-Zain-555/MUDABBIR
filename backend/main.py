@@ -90,18 +90,23 @@ def fetch_all_quran():
 
             # 2. Get all Ayats in one query
             cursor.execute(
-                "SELECT surahNumber, arabicText FROM ayaat ORDER BY surahNumber, ayatNumber"
+                "SELECT surahNumber, ayatNumber, arabicText FROM ayaat "
+                "WHERE ayatId <> 1001 ORDER BY surahNumber, ayatNumber"
             )
             all_ayats = cursor.fetchall()
 
-            # Group ayats by surah_id: { 1: ["ayah1", "ayah2"], 2: [...] }
             grouped_ayats = defaultdict(list)
-            for surah_id, arabic_text in all_ayats:
-                grouped_ayats[surah_id].append(arabic_text)
+            for surah_id, ayat_number, arabic_text in all_ayats:
+                grouped_ayats[surah_id].append([ayat_number, arabic_text])
+
+            cursor.execute("SELECT arabicText FROM ayaat WHERE ayatId = 1001")
+            bismillah = cursor.fetchone()[0]
 
             return {
                 "surahs": surahs,
-                "ayats": dict(grouped_ayats)
+                "ayats": dict(grouped_ayats),
+                "bismillah": bismillah,
             }
+
     except oracledb.Error as e:
         raise HTTPException(status_code=500, detail=str(e))

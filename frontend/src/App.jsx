@@ -7,6 +7,7 @@ function App() {
   const [allAyats, setAllAyats] = useState({});
   const [selectedSurahId, setSelectedSurahId] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [bismillah, setBismillah] = useState("");
 
   useEffect(() => {
     fetch(`${API}/api/all`)
@@ -14,6 +15,7 @@ function App() {
       .then((data) => {
         setSurahs(data.surahs);
         setAllAyats(data.ayats);
+        setBismillah(data.bismillah);
         setLoading(false);
       })
       .catch((err) => {
@@ -64,13 +66,16 @@ function App() {
           {loading ? (
             <p dir="ltr" className="text-gray-400">Loading Quran...</p>
           ) : (
-            <div className="space-y-4 text-3xl leading-loose font-serif">
-              {currentAyats.map((ayahText, index) => (
-                <p key={index} className="border-b border-gray-800 pb-3">
-                  {ayahText}{" "}
-                  <span className="text-yellow-400 text-xl">﴿{index + 1}﴾</span>
-                </p>
-              ))}
+              <div className="space-y-4 text-3xl leading-loose font-serif">
+                {selectedSurahId !== 9 && bismillah && (
+                  <p className="text-center text-yellow-400 pb-3">{bismillah}</p>
+                )}
+                {currentAyats.map(([number, text]) => (
+                  <p key={number} className="border-b border-gray-800 pb-3">
+                    {text}{" "}
+                    <span className="text-yellow-400 text-xl">﴿{number}﴾</span>
+                  </p>
+                ))}
             </div>
           )}
         </div>
