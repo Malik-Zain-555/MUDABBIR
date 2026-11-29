@@ -40,7 +40,7 @@ def fetch_sur_data():
     try:
         with pool.acquire() as connection, connection.cursor() as cursor:
             cursor.execute(
-                "Select surah_id, name_arabic, name_english from surah order by surah_id"
+                "Select surahNumber, surahName, surahNameEng from sur order by surahNumber"
             )
 
             sur = cursor.fetchall()
@@ -59,7 +59,7 @@ def fetch_surah_content(surahNo:int):
 
         with pool.acquire() as connection, connection.cursor() as cursor:
             cursor.execute(
-                "select arabic_text from ayat where surah_id = :id order by ayat_number",
+                "select arabicText from ayaat where surahNumber = :id order by ayatNumber",
                 id = surahNo
             )
 
@@ -84,13 +84,13 @@ def fetch_all_quran():
 
             # 1. Get all Surah names
             cursor.execute(
-                "SELECT surah_id, name_arabic, name_english FROM surah ORDER BY surah_id"
+                "SELECT surahNumber, surahName, surahNameEng FROM sur ORDER BY surahNumber"
             )
             surahs = cursor.fetchall()
 
             # 2. Get all Ayats in one query
             cursor.execute(
-                "SELECT surah_id, arabic_text FROM ayat ORDER BY surah_id, ayat_number"
+                "SELECT surahNumber, arabicText FROM ayaat ORDER BY surahNumber, ayatNumber"
             )
             all_ayats = cursor.fetchall()
 
