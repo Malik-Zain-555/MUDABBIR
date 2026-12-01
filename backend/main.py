@@ -110,3 +110,19 @@ def fetch_all_quran():
 
     except oracledb.Error as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/api/sur/{surahNo}/translations")
+def fetch_surah_translations(surahNo: int):
+    if not (1 <= surahNo <= 114):
+        raise HTTPException(status_code=404, detail="Invalid Surah number. Must be between 1 and 114.")
+    try:
+        with pool.acquire() as connection, connection.cursor() as cursor:
+            cursor.execute(
+                "select ayatNumber, translation, translationEng from ayaat "
+                "where surahNumber = :id and ayatId <> 1001 order by ayatNumber",
+                id=surahNo,
+            )
+            rows = cursor.fetchall()
+        return {"translations": {n: {"ur": ur, "en": en} for n, ur, en in rows}}
+    except oracledb.Error as e:
+        raise HTTPException(status_code=500, detail=str(e))
