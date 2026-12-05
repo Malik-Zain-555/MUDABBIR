@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import LandingPage from "./pages/LandingPage";
+
 
 const API = import.meta.env.VITE_API_URL;
 
@@ -57,6 +59,12 @@ function AyahMark({ n }) {
 }
 
 function App() {
+
+  const path = window.location.pathname.replace(/\/+$/, "") || "/";
+  if (path === "/") {
+    return <LandingPage />;
+  }
+
   const [surahs, setSurahs] = useState([]);
   const [allAyats, setAllAyats] = useState({});
   const [bismillah, setBismillah] = useState("");
