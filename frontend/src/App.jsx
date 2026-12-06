@@ -163,16 +163,23 @@ function App() {
     <div className="min-h-screen bg-[#f7f6f2] text-[#16201b]" style={{ fontFamily: FONT_BODY }}>
       {/* Top bar */}
       <header className="sticky top-0 z-20 bg-[#0f3d2e] text-white shadow">
-        <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
+        <div className="mx-auto flex justify-between max-w-7xl items-center gap-4 px-4 py-3">
+          <div className="navLeft flex gap-5">
           <h1 className="text-2xl font-bold" style={{ fontFamily: FONT_HEAD }}>
             Mudabbir
           </h1>
           <span className="hidden text-sm text-[#cfe3d7] sm:inline">
             Subject Specific Study of Quran al-Hakeem
           </span>
-          <span className="ml-auto rounded-full bg-[#e3b866] px-3 py-0.5 text-xs font-bold text-[#0f3d2e]">
-            V1
+          </div>
+          <div className="navRight flex gap-5">
+          <span className="ml-auto cursor-pointer hover:bg-[#0f3d2e] hover:text-[#e3b866] hover:border-[#e3b866] hover:border-2 text-l rounded-full bg-[#e3b866] px-3 py-0.5 font-bold text-[#0f3d2e]">
+            Login
           </span>
+          <span className="ml-auto cursor-pointer hover:bg-[#0f3d2e] hover:text-[#e3b866] hover:border-[#e3b866] hover:border-2 text-l rounded-full bg-[#e3b866] px-3 py-0.5 font-bold text-[#0f3d2e]">
+            Signup
+          </span>
+          </div>
         </div>
       </header>
 
