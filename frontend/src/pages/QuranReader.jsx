@@ -248,8 +248,8 @@ function QuranReader() {
   return (
     <PageShell>
       <div
-        className={`mx-auto grid grid-cols-1 gap-6 px-4 py-6 ${
-          sidebar ? "max-w-7xl lg:grid-cols-[340px_minmax(0,1fr)]" : "max-w-5xl"
+        className={`mx-auto grid grid-cols-1 gap-6 px-4 py-6 sm:px-6 ${
+          sidebar ? "max-w-[1440px] lg:grid-cols-[420px_minmax(0,1fr)]" : "max-w-5xl"
         }`}
       >
         {/* Desktop: sticky panel, never taller than the viewport */}
@@ -260,14 +260,18 @@ function QuranReader() {
                 {error ? "Surahs unavailable." : "Loading surahs…"}
               </div>
             ) : (
-              browsePanel("desk", { className: "max-h-[calc(100vh-6rem)]" })
+              browsePanel("desk", {
+                compact: true,
+                gridCols: "grid-cols-3 sm:grid-cols-4",
+                className: "max-h-[calc(100vh-6rem)]",
+              })
             )}
           </aside>
         )}
 
         {/* Phones and tablets */}
         <ReaderDrawer open={drawerOpen} onClose={closeDrawer}>
-          {browsePanel("drawer", { className: "flex-1" })}
+          {browsePanel("drawer", { compact: true, gridCols: "grid-cols-3 sm:grid-cols-4", className: "flex-1" })}
         </ReaderDrawer>
 
         {/* Ctrl+K / "/" / toolbar title pill */}

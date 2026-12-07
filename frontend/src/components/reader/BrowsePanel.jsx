@@ -10,7 +10,7 @@ const TABS = [
 ];
 
 const CARD =
-  "flex h-full w-full flex-col items-center justify-center gap-0.5 rounded-xl border px-2 py-2 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-deep";
+  "flex h-full w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl border px-2 py-2 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-deep";
 const cardTone = (active) =>
   active
     ? "border-emerald-deep bg-emerald-deep text-white shadow-md shadow-emerald-deep/20"
@@ -18,7 +18,8 @@ const cardTone = (active) =>
 
 // Surah | Parah tile picker: 2 tabs, instant search, scrolling tile grid.
 // Used in the desktop sidebar, the mobile drawer and the Ctrl+K modal.
-// `instance` keeps layoutIds unique; `gridCols` widens the grid in the modal.
+// `instance` keeps layoutIds unique; `gridCols` sets the columns; `compact`
+// gives small tiles (number, Arabic, short English) for the sidebar/drawer.
 export default function BrowsePanel({
   instance,
   tab,
@@ -28,6 +29,7 @@ export default function BrowsePanel({
   onSelect,
   autoFocus,
   gridCols = "grid-cols-2",
+  compact = false,
   className = "",
 }) {
   const [query, setQuery] = useState("");
@@ -101,7 +103,9 @@ export default function BrowsePanel({
         <ul
           ref={gridRef}
           aria-label={tab === "surah" ? "Surahs" : "Parahs"}
-          className={`scroll-thin relative -mr-1 grid min-h-0 flex-1 content-start gap-2 overflow-y-auto pr-1 ${gridCols}`}
+          className={`scroll-thin relative -mr-1 grid min-h-0 flex-1 content-start overflow-y-auto pr-1 ${
+            compact ? "gap-1.5" : "gap-2"
+          } ${gridCols}`}
         >
           {items.map((it) => {
             const active = view.kind === tab && view.id === it.id;
@@ -111,13 +115,26 @@ export default function BrowsePanel({
                   type="button"
                   onClick={() => onSelect(tab, it.id)}
                   aria-current={active ? "true" : undefined}
-                  className={`${CARD} ${cardTone(active)}`}
+                  title={`${it.id}. ${it.en}`}
+                  className={`${CARD} ${cardTone(active)} ${compact ? "rounded-lg p-2" : ""}`}
                 >
-                  <span className={`text-xs font-bold ${active ? "text-gold-accent" : "text-emerald-deep/55"}`}>{it.id}</span>
-                  <span className={`w-full truncate text-sm font-semibold ${active ? "" : "text-ink/80"}`}>{it.en}</span>
-                  <span lang="ar" dir="rtl" className="font-arabic text-lg leading-[1.8]">
-                    {it.ar}
-                  </span>
+                  {compact ? (
+                    <>
+                      <span className={`text-[11px] font-bold leading-none ${active ? "text-gold-accent" : "text-emerald-deep/55"}`}>{it.id}</span>
+                      <span lang="ar" dir="rtl" className="w-full truncate font-arabic text-sm leading-[1.9]">
+                        {it.ar}
+                      </span>
+                      <span className={`w-full truncate text-[11px] font-semibold leading-tight ${active ? "" : "text-ink/70"}`}>{it.en}</span>
+                    </>
+                  ) : (
+                    <>
+                    <span className={`text-xs font-bold ${active ? "text-gold-accent" : "text-emerald-deep/55"}`}>{it.id}</span>
+                    <span className={`w-full truncate text-sm font-semibold ${active ? "" : "text-ink/80"}`}>{it.en}</span>
+                    <span lang="ar" dir="rtl" className="font-arabic text-lg leading-[1.8]">
+                      {it.ar}
+                    </span>
+                    </>
+                  )}
                 </button>
               </li>
             );
