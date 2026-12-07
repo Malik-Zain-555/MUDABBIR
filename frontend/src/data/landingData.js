@@ -4,11 +4,13 @@
 // TODO: confirm the real route of the Quran reader once routing is decided.
 export const QURAN_PATH = "/quran";
 export const SUBJECTS_PATH = "/subjects";
+export const MCC_PATH = "/mcc";
 
 export const navLinks = [
   { label: "Home", href: "/", type: "link" },
   { label: "Read Quran", href: QURAN_PATH, type: "link" },
   { label: "Subjects", href: SUBJECTS_PATH, type: "link" },
+  { label: "Courses", href: MCC_PATH, type: "link" },
   { label: "Login", href: "#", type: "soon" },
   { label: "Sign up", href: "#", type: "soon" },
 ];
@@ -37,7 +39,9 @@ export const services = [
     title: "Micro-Credential Courses",
     blurb: "Short courses with a certificate when you finish.",
     arabic: "الدورات",
-    live: false,
+    live: true,
+    href: MCC_PATH,
+    cta: "Browse courses",
   },
   {
     id: "ai-duroos",
