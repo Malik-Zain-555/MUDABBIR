@@ -101,6 +101,8 @@ Result: 23 project tables, 36 FK constraints, on both local and cloud (cloud als
 
 Work happens via PRs into `main` using `.github/PULL_REQUEST_TEMPLATE.md` (summary, linked issue `Closes #`, screenshots for UI changes, tested on desktop and mobile). Commit messages use conventional prefixes (`feat:`, `chore:`).
 
+PRs must always be merged with `gh pr merge <number> --squash --delete-branch`, so `main` gets one clean commit per PR and the branch is removed. No merge commits or rebase merges.
+
 ## Note
 
 Never add Co-Authored-By trailers or AI attribution lines to commit messages or PR descriptions.
