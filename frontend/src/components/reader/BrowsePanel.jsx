@@ -128,11 +128,11 @@ export default function BrowsePanel({
                     </>
                   ) : (
                     <>
-                    <span className={`text-xs font-bold ${active ? "text-gold-accent" : "text-emerald-deep/55"}`}>{it.id}</span>
-                    <span className={`w-full truncate text-sm font-semibold ${active ? "" : "text-ink/80"}`}>{it.en}</span>
-                    <span lang="ar" dir="rtl" className="font-arabic text-lg leading-[1.8]">
-                      {it.ar}
-                    </span>
+                      <span className={`text-xs font-bold ${active ? "text-gold-accent" : "text-emerald-deep/55"}`}>{it.id}</span>
+                      <span className={`w-full truncate text-sm font-semibold ${active ? "" : "text-ink/80"}`}>{it.en}</span>
+                      <span lang="ar" dir="rtl" className="font-arabic text-lg leading-[1.8]">
+                        {it.ar}
+                      </span>
                     </>
                   )}
                 </button>
