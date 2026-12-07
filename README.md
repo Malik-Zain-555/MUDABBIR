@@ -45,7 +45,8 @@ Follow [`database/README.md`](database/README.md). In short:
 2. As `mudabbir`, run `01_quran_core.sql`.
 3. `cd database`, `pip install oracledb`, `python load_quran.py --check`, then `python load_quran.py`.
 4. As `mudabbir`, run `02_mudabbir_schema_v5.sql`. Its checks should show 21 tables and 35 FK constraints.
-5. Run any later numbered migrations (`03_...`, `04_...`) in order.
+5. As `mudabbir`, run `03_team_showcase.sql`, `03_team_showcase_seed.sql` and `04_auth_verification.sql`. The checks in `04` should show 23 tables and 36 FK constraints.
+6. Run any later numbered migrations (`05_...`) in order.
 
 ### 2. Backend
 
