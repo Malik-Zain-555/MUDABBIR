@@ -3,9 +3,9 @@ import { BookOpen, RefreshCw } from "lucide-react";
 import PageShell from "../components/ui/PageShell";
 import { LoadingState } from "../components/ui/StatusMessage";
 import { btnPrimary } from "../components/ui/classes";
-import ReaderSidebar from "../components/reader/ReaderSidebar";
+import BrowsePanel from "../components/reader/BrowsePanel";
+import ReaderDrawer from "../components/reader/ReaderDrawer";
 import QuickSwitcher from "../components/reader/QuickSwitcher";
-import QuickBrowseBar from "../components/reader/QuickBrowseBar";
 import ReaderToolbar from "../components/reader/ReaderToolbar";
 import ReaderPager from "../components/reader/ReaderPager";
 import VerseCard from "../components/reader/VerseCard";
@@ -32,11 +32,12 @@ function QuranReader() {
   const [trCache, setTrCache] = useState({});
   const [trError, setTrError] = useState(false);
   const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [toast, setToast] = useState(null);
   const contentRef = useRef(null);
   const inFlight = useRef(new Set());
 
-  const { mode, tr, arSize, trSize, mushafInline, sidebarTab } = prefs;
+  const { mode, tr, arSize, trSize, mushafInline, sidebar, sidebarTab } = prefs;
   const setPref = useCallback((key, value) => setPrefs((p) => ({ ...p, [key]: value })), []);
 
   // 1. Load surah list, all Arabic ayat and the Bismillah once
@@ -113,12 +114,14 @@ function QuranReader() {
     setView(next);
     setTarget(null);
     setSwitcherOpen(false);
+    setDrawerOpen(false);
     setPrefs((p) => (p.sidebarTab === kind ? p : { ...p, sidebarTab: kind }));
     writeLocation(next);
     window.scrollTo({ top: 0 });
   }, []);
 
   const closeSwitcher = useCallback(() => setSwitcherOpen(false), []);
+  const closeDrawer = useCallback(() => setDrawerOpen(false), []);
 
   // Ctrl/Cmd+K anywhere, or "/" outside text fields, opens the Surah/Parah switcher
   useEffect(() => {
@@ -230,21 +233,50 @@ function QuranReader() {
     </p>
   );
 
+  const browsePanel = (instance, extra) => (
+    <BrowsePanel
+      instance={instance}
+      tab={sidebarTab}
+      onTab={(t) => setPref("sidebarTab", t)}
+      surahList={surahList}
+      view={view}
+      onSelect={selectView}
+      {...extra}
+    />
+  );
+
   return (
     <PageShell>
-      <div className="mx-auto max-w-5xl px-4 py-6">
+      <div
+        className={`mx-auto grid grid-cols-1 gap-6 px-4 py-6 ${
+          sidebar ? "max-w-7xl lg:grid-cols-[340px_minmax(0,1fr)]" : "max-w-5xl"
+        }`}
+      >
+        {/* Desktop: sticky panel, never taller than the viewport */}
+        {sidebar && (
+          <aside className="sticky top-20 hidden max-h-[calc(100vh-6rem)] self-start lg:flex lg:flex-col">
+            {loading || error ? (
+              <div className="rounded-3xl border border-emerald-deep/10 bg-surface p-4 text-sm text-ink/60 shadow-sm">
+                {error ? "Surahs unavailable." : "Loading surahs…"}
+              </div>
+            ) : (
+              browsePanel("desk", { className: "max-h-[calc(100vh-6rem)]" })
+            )}
+          </aside>
+        )}
+
+        {/* Phones and tablets */}
+        <ReaderDrawer open={drawerOpen} onClose={closeDrawer}>
+          {browsePanel("drawer", { className: "flex-1" })}
+        </ReaderDrawer>
+
+        {/* Ctrl+K / "/" / toolbar title pill */}
         <QuickSwitcher open={switcherOpen} onClose={closeSwitcher}>
-          <ReaderSidebar
-            instance="switcher"
-            tab={sidebarTab}
-            onTab={(t) => setPref("sidebarTab", t)}
-            surahList={surahList}
-            view={view}
-            onSelect={selectView}
-            autoFocus
-            grid
-            className="max-h-[80vh] shadow-2xl"
-          />
+          {browsePanel("switcher", {
+            autoFocus: true,
+            gridCols: "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6",
+            className: "max-h-[80vh] shadow-2xl",
+          })}
         </QuickSwitcher>
 
         <div className="min-w-0">
@@ -272,13 +304,6 @@ function QuranReader() {
             <LoadingState label="Loading the Quran…" />
           ) : (
             <>
-              <QuickBrowseBar
-                tab={sidebarTab}
-                onTab={(t) => setPref("sidebarTab", t)}
-                surahList={surahList}
-                view={view}
-                onSelect={selectView}
-              />
               {banner}
               <ReaderToolbar
                 contentRef={contentRef}
@@ -288,6 +313,7 @@ function QuranReader() {
                 jumpOptions={jumpOptions}
                 onJump={onJump}
                 onOpenSwitcher={() => setSwitcherOpen(true)}
+                onOpenDrawer={() => setDrawerOpen(true)}
                 prev={pager.prev}
                 next={pager.next}
                 onGo={(p) => selectView(p.kind, p.id)}

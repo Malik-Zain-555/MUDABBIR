@@ -8,6 +8,8 @@ import {
   Languages,
   List,
   Minus,
+  PanelLeftClose,
+  PanelLeftOpen,
   Plus,
   Rows3,
   SlidersHorizontal,
@@ -46,11 +48,23 @@ function Stepper({ label, value, max, onChange }) {
 
 // Sticky reader toolbar with a gold scroll-progress bar on top. The selector
 // pill opens the QuickSwitcher (also Ctrl/Cmd+K or "/").
-export default function ReaderToolbar({ contentRef, title, prefs, setPref, jumpOptions, onJump, onOpenSwitcher, prev, next, onGo }) {
+export default function ReaderToolbar({
+  contentRef,
+  title,
+  prefs,
+  setPref,
+  jumpOptions,
+  onJump,
+  onOpenSwitcher,
+  onOpenDrawer,
+  prev,
+  next,
+  onGo,
+}) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const { scrollYProgress } = useScroll({ target: contentRef, offset: ["start start", "end end"] });
   const scaleX = useSpring(scrollYProgress, { stiffness: 160, damping: 30, restDelta: 0.001 });
-  const { mode, tr, arSize, trSize, mushafInline } = prefs;
+  const { mode, tr, arSize, trSize, mushafInline, sidebar } = prefs;
 
   return (
     <section
@@ -63,6 +77,26 @@ export default function ReaderToolbar({ contentRef, title, prefs, setPref, jumpO
 
       <div className="flex flex-wrap items-center gap-2 p-2.5 sm:gap-3 sm:p-3">
         <div className="flex w-full min-w-0 items-center gap-1.5 sm:w-auto sm:flex-1">
+          {/* Phones/tablets: open the drawer. Desktop: show/hide the sidebar. */}
+          <button
+            type="button"
+            onClick={onOpenDrawer}
+            className={`${ICON_BTN} lg:hidden`}
+            aria-label="Browse surahs and parahs"
+            title="Browse surahs and parahs"
+          >
+            <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setPref("sidebar", !sidebar)}
+            aria-pressed={sidebar}
+            className={`${ICON_BTN} hidden lg:inline-flex`}
+            aria-label={sidebar ? "Hide sidebar" : "Show sidebar"}
+            title={sidebar ? "Hide sidebar for a wider page" : "Browse: show sidebar"}
+          >
+            {sidebar ? <PanelLeftClose className="h-4 w-4" aria-hidden="true" /> : <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />}
+          </button>
           <button
             type="button"
             onClick={() => prev && onGo(prev)}
