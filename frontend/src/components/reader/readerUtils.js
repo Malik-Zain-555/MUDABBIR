@@ -16,7 +16,6 @@ const DEFAULT_PREFS = {
   tr: "none",
   arSize: 2,
   trSize: 1,
-  zen: false,
   mushafInline: false,
   sidebarTab: "surah",
 };
@@ -45,7 +44,6 @@ export function loadPrefs() {
   if ("arSize" in saved) p.arSize = clampIndex(saved.arSize, ARABIC_SIZES, p.arSize);
   else if ("size" in saved) p.arSize = clampIndex(Number(saved.size) + 1, ARABIC_SIZES, p.arSize);
   p.trSize = clampIndex(saved.trSize ?? p.trSize, TR_SIZES, p.trSize);
-  p.zen = Boolean(saved.zen);
   p.mushafInline = Boolean(saved.mushafInline);
   if (TABS.includes(saved.sidebarTab)) p.sidebarTab = saved.sidebarTab;
   return p;

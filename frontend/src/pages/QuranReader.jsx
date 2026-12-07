@@ -4,7 +4,7 @@ import PageShell from "../components/ui/PageShell";
 import { LoadingState } from "../components/ui/StatusMessage";
 import { btnPrimary } from "../components/ui/classes";
 import ReaderSidebar from "../components/reader/ReaderSidebar";
-import ReaderDrawer from "../components/reader/ReaderDrawer";
+import QuickSwitcher from "../components/reader/QuickSwitcher";
 import ReaderToolbar from "../components/reader/ReaderToolbar";
 import ReaderPager from "../components/reader/ReaderPager";
 import VerseCard from "../components/reader/VerseCard";
@@ -29,12 +29,12 @@ function QuranReader() {
   const [target, setTarget] = useState(INITIAL.target); // { s, n } to scroll to and highlight
   const [trCache, setTrCache] = useState({});
   const [trError, setTrError] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [switcherOpen, setSwitcherOpen] = useState(false);
   const [toast, setToast] = useState(null);
   const contentRef = useRef(null);
   const inFlight = useRef(new Set());
 
-  const { mode, tr, arSize, trSize, zen, mushafInline, sidebarTab } = prefs;
+  const { mode, tr, arSize, trSize, mushafInline, sidebarTab } = prefs;
   const setPref = useCallback((key, value) => setPrefs((p) => ({ ...p, [key]: value })), []);
 
   // 1. Load surah list, all Arabic ayat and the Bismillah once
@@ -110,12 +110,31 @@ function QuranReader() {
     const next = { kind, id };
     setView(next);
     setTarget(null);
-    setDrawerOpen(false);
+    setSwitcherOpen(false);
     writeLocation(next);
     window.scrollTo({ top: 0 });
   }, []);
 
-  const closeDrawer = useCallback(() => setDrawerOpen(false), []);
+  const closeSwitcher = useCallback(() => setSwitcherOpen(false), []);
+
+  // Ctrl/Cmd+K anywhere, or "/" outside text fields, opens the Surah/Parah switcher
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSwitcherOpen((o) => !o);
+        return;
+      }
+      const t = e.target;
+      const typing = t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+      if (e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        setSwitcherOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const clearToast = useCallback(() => setToast(null), []);
 
   const copyAyah = useCallback(
@@ -208,40 +227,21 @@ function QuranReader() {
     </p>
   );
 
-  const sidebar = (instance, className) => (
-    <ReaderSidebar
-      instance={instance}
-      tab={sidebarTab}
-      onTab={(t) => setPref("sidebarTab", t)}
-      surahList={surahList}
-      view={view}
-      onSelect={selectView}
-      className={className}
-    />
-  );
-
   return (
     <PageShell>
-      <div
-        className={`mx-auto grid grid-cols-1 gap-6 px-4 py-6 ${
-          zen ? "max-w-4xl" : "max-w-7xl lg:grid-cols-[320px_minmax(0,1fr)]"
-        }`}
-      >
-        {!zen && (
-          <aside className="sticky top-20 hidden max-h-[calc(100vh-6rem)] self-start lg:flex lg:flex-col">
-            {loading ? (
-              <div className="rounded-3xl border border-emerald-deep/10 bg-surface p-4 text-sm text-ink/60 shadow-sm">
-                Loading surahs…
-              </div>
-            ) : (
-              sidebar("desk", "max-h-[calc(100vh-6rem)]")
-            )}
-          </aside>
-        )}
-
-        <ReaderDrawer open={drawerOpen} onClose={closeDrawer}>
-          {sidebar("drawer", "flex-1")}
-        </ReaderDrawer>
+      <div className="mx-auto max-w-5xl px-4 py-6">
+        <QuickSwitcher open={switcherOpen} onClose={closeSwitcher}>
+          <ReaderSidebar
+            instance="switcher"
+            tab={sidebarTab}
+            onTab={(t) => setPref("sidebarTab", t)}
+            surahList={surahList}
+            view={view}
+            onSelect={selectView}
+            autoFocus
+            className="max-h-[80vh] shadow-2xl"
+          />
+        </QuickSwitcher>
 
         <div className="min-w-0">
           {error ? (
@@ -276,8 +276,10 @@ function QuranReader() {
                 setPref={setPref}
                 jumpOptions={jumpOptions}
                 onJump={onJump}
-                onBrowse={() => setDrawerOpen(true)}
-                zen={zen}
+                onOpenSwitcher={() => setSwitcherOpen(true)}
+                prev={pager.prev}
+                next={pager.next}
+                onGo={(p) => selectView(p.kind, p.id)}
               />
               {trStatus}
 

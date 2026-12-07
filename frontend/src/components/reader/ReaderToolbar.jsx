@@ -2,12 +2,12 @@ import { useState } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
 import {
   AlignJustify,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Languages,
   List,
-  Maximize2,
-  Minimize2,
   Minus,
-  PanelLeftOpen,
   Plus,
   Rows3,
   SlidersHorizontal,
@@ -21,6 +21,8 @@ const TR_OPTIONS = [
   { id: "ur", label: "Urdu" },
   { id: "both", label: "Both" },
 ];
+
+const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent);
 
 const ICON_BTN =
   "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-emerald-deep/15 bg-surface text-emerald-deep transition hover:bg-sage-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-deep disabled:cursor-not-allowed disabled:opacity-40";
@@ -42,8 +44,9 @@ function Stepper({ label, value, max, onChange }) {
   );
 }
 
-// Sticky reader toolbar with a gold scroll-progress bar on top.
-export default function ReaderToolbar({ contentRef, title, prefs, setPref, jumpOptions, onJump, onBrowse, zen }) {
+// Sticky reader toolbar with a gold scroll-progress bar on top. The selector
+// pill opens the QuickSwitcher (also Ctrl/Cmd+K or "/").
+export default function ReaderToolbar({ contentRef, title, prefs, setPref, jumpOptions, onJump, onOpenSwitcher, prev, next, onGo }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const { scrollYProgress } = useScroll({ target: contentRef, offset: ["start start", "end end"] });
   const scaleX = useSpring(scrollYProgress, { stiffness: 160, damping: 30, restDelta: 0.001 });
@@ -52,27 +55,51 @@ export default function ReaderToolbar({ contentRef, title, prefs, setPref, jumpO
   return (
     <section
       aria-label="Reading options"
-      className={`sticky top-16 z-20 mt-4 overflow-hidden rounded-2xl border border-emerald-deep/10 bg-white/85 shadow-sm backdrop-blur-md transition-opacity ${
-        zen ? "opacity-80 hover:opacity-100 focus-within:opacity-100" : ""
-      }`}
+      className="sticky top-16 z-20 mt-4 overflow-hidden rounded-2xl border border-emerald-deep/10 bg-white/85 shadow-sm backdrop-blur-md"
     >
       <div className="h-1 w-full bg-sage-tint" aria-hidden="true">
         <motion.div className="h-full origin-left bg-gold-accent" style={{ scaleX }} />
       </div>
 
       <div className="flex flex-wrap items-center gap-2 p-2.5 sm:gap-3 sm:p-3">
-        <button
-          type="button"
-          onClick={onBrowse}
-          className={`${ICON_BTN} ${zen ? "" : "lg:hidden"}`}
-          aria-label="Browse surahs and parahs"
-          title="Browse surahs and parahs"
-        >
-          <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
-        </button>
-        <p className="min-w-0 flex-1 truncate text-sm font-bold text-emerald-deep">{title}</p>
+        <div className="flex w-full min-w-0 items-center gap-1.5 sm:w-auto sm:flex-1">
+          <button
+            type="button"
+            onClick={() => prev && onGo(prev)}
+            disabled={!prev}
+            className={ICON_BTN}
+            aria-label={prev ? `Previous: ${prev.label}` : "No previous"}
+            title={prev ? `Previous: ${prev.label}` : undefined}
+          >
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={onOpenSwitcher}
+            aria-haspopup="dialog"
+            aria-keyshortcuts={IS_MAC ? "Meta+K /" : "Control+K /"}
+            title="Go to surah or parah"
+            className="group inline-flex h-9 min-w-0 flex-1 items-center justify-between gap-2 sm:flex-initial rounded-full border border-emerald-deep/15 bg-sage-tint pl-4 pr-2 text-sm font-bold text-emerald-deep transition hover:border-emerald-deep hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-deep"
+          >
+            <span className="truncate">{title}</span>
+            <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-hover:translate-y-0.5" aria-hidden="true" />
+            <kbd className="hidden shrink-0 rounded-md border border-emerald-deep/15 bg-surface px-1.5 py-0.5 font-sans text-[11px] font-semibold text-ink/55 sm:inline">
+              {IS_MAC ? "⌘K" : "Ctrl K"}
+            </kbd>
+          </button>
+          <button
+            type="button"
+            onClick={() => next && onGo(next)}
+            disabled={!next}
+            className={ICON_BTN}
+            aria-label={next ? `Next: ${next.label}` : "No next"}
+            title={next ? `Next: ${next.label}` : undefined}
+          >
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 max-sm:mr-auto">
           <Pill layoutGroup="reader-mode" active={mode === "verse"} onClick={() => setPref("mode", "verse")} title="Verse by verse">
             <List className="h-4 w-4" aria-hidden="true" />
             <span className="hidden sm:inline">Verses</span>
@@ -109,16 +136,6 @@ export default function ReaderToolbar({ contentRef, title, prefs, setPref, jumpO
           aria-label="Reading settings"
         >
           <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          onClick={() => setPref("zen", !zen)}
-          aria-pressed={zen}
-          className={`${ICON_BTN} ${zen ? "border-gold-accent bg-gold-accent/15" : ""}`}
-          aria-label={zen ? "Exit focus mode" : "Focus mode"}
-          title={zen ? "Exit focus mode" : "Focus mode: hide the sidebar"}
-        >
-          {zen ? <Minimize2 className="h-4 w-4" aria-hidden="true" /> : <Maximize2 className="h-4 w-4" aria-hidden="true" />}
         </button>
       </div>
 

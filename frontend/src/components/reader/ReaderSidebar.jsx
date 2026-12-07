@@ -34,9 +34,9 @@ function NumberBox({ n, active }) {
   );
 }
 
-// Surah / Parah navigator. `instance` keeps layoutIds unique when the
-// desktop card and the mobile drawer exist at the same time.
-export default function ReaderSidebar({ instance, tab, onTab, surahList, view, onSelect, className = "" }) {
+// Surah / Parah picker (tabs + instant search), shown in the QuickSwitcher.
+// Enter picks the first match.
+export default function ReaderSidebar({ instance, tab, onTab, surahList, view, onSelect, autoFocus, className = "" }) {
   const [query, setQuery] = useState("");
   const listRef = useRef(null);
   const surahName = useMemo(() => Object.fromEntries(surahList.map((s) => [s.id, s.en])), [surahList]);
@@ -67,6 +67,12 @@ export default function ReaderSidebar({ instance, tab, onTab, surahList, view, o
 
   const isSurahTab = tab === "surah";
   const empty = isSurahTab ? surahs.length === 0 : parahs.length === 0;
+
+  const onSearchKey = (e) => {
+    if (e.key !== "Enter") return;
+    const first = isSurahTab ? surahs[0] : parahs[0];
+    if (first) onSelect(tab, first.id);
+  };
 
   return (
     <div className={`flex min-h-0 flex-col rounded-3xl border border-emerald-deep/10 bg-surface p-3 shadow-sm ${className}`}>
@@ -103,6 +109,8 @@ export default function ReaderSidebar({ instance, tab, onTab, surahList, view, o
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={onSearchKey}
+          autoFocus={autoFocus}
           placeholder={isSurahTab ? "Search surah name or number" : "Search parah name or number"}
           aria-label={isSurahTab ? "Search surah" : "Search parah"}
           className="w-full rounded-xl border border-emerald-deep/15 bg-alabaster py-2 pl-9 pr-3 text-sm transition focus-visible:border-emerald-deep focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-accent/50"
@@ -168,6 +176,14 @@ export default function ReaderSidebar({ instance, tab, onTab, surahList, view, o
               );
             })}
       </nav>
+      <p className="mt-2 hidden gap-3 border-t border-emerald-deep/10 px-1 pt-2 text-xs text-ink/50 sm:flex">
+        <span>
+          <kbd className="rounded border border-emerald-deep/15 bg-alabaster px-1.5 font-sans">Enter</kbd> open first match
+        </span>
+        <span>
+          <kbd className="rounded border border-emerald-deep/15 bg-alabaster px-1.5 font-sans">Esc</kbd> close
+        </span>
+      </p>
     </div>
   );
 }
