@@ -97,9 +97,12 @@ def fetch_all_quran():
             # Fetch up to 7,000 rows in a single network round-trip from Oracle Cloud
             cursor.arraysize = 7000
 
-            # 1. Get all Surah names
+            # 1. Get all Surah names. New columns are appended so positions 0-2
+            #    ([number, arabicName, englishName]) never move.
             cursor.execute(
-                "SELECT surahNumber, surahName, surahNameEng FROM sur ORDER BY surahNumber"
+                "SELECT surahNumber, surahName, surahNameEng, "
+                "revelationPeriod, totalAyaat, totalRukuhaat "
+                "FROM sur ORDER BY surahNumber"
             )
             surahs = cursor.fetchall()
 
