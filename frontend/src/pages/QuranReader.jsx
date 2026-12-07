@@ -5,6 +5,7 @@ import { LoadingState } from "../components/ui/StatusMessage";
 import { btnPrimary } from "../components/ui/classes";
 import ReaderSidebar from "../components/reader/ReaderSidebar";
 import QuickSwitcher from "../components/reader/QuickSwitcher";
+import QuickBrowseBar from "../components/reader/QuickBrowseBar";
 import ReaderToolbar from "../components/reader/ReaderToolbar";
 import ReaderPager from "../components/reader/ReaderPager";
 import VerseCard from "../components/reader/VerseCard";
@@ -24,7 +25,8 @@ function QuranReader() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
-  const [prefs, setPrefs] = useState(loadPrefs);
+  // The browse tab follows the opened view (e.g. ?parah=4 opens on Parah)
+  const [prefs, setPrefs] = useState(() => ({ ...loadPrefs(), sidebarTab: INITIAL.view.kind }));
   const [view, setView] = useState(INITIAL.view);
   const [target, setTarget] = useState(INITIAL.target); // { s, n } to scroll to and highlight
   const [trCache, setTrCache] = useState({});
@@ -111,6 +113,7 @@ function QuranReader() {
     setView(next);
     setTarget(null);
     setSwitcherOpen(false);
+    setPrefs((p) => (p.sidebarTab === kind ? p : { ...p, sidebarTab: kind }));
     writeLocation(next);
     window.scrollTo({ top: 0 });
   }, []);
@@ -239,6 +242,7 @@ function QuranReader() {
             view={view}
             onSelect={selectView}
             autoFocus
+            grid
             className="max-h-[80vh] shadow-2xl"
           />
         </QuickSwitcher>
@@ -268,6 +272,14 @@ function QuranReader() {
             <LoadingState label="Loading the Quran…" />
           ) : (
             <>
+              <QuickBrowseBar
+                tab={sidebarTab}
+                onTab={(t) => setPref("sidebarTab", t)}
+                surahList={surahList}
+                view={view}
+                onSelect={selectView}
+                onOpenSearch={() => setSwitcherOpen(true)}
+              />
               {banner}
               <ReaderToolbar
                 contentRef={contentRef}

@@ -36,7 +36,7 @@ function NumberBox({ n, active }) {
 
 // Surah / Parah picker (tabs + instant search), shown in the QuickSwitcher.
 // Enter picks the first match.
-export default function ReaderSidebar({ instance, tab, onTab, surahList, view, onSelect, autoFocus, className = "" }) {
+export default function ReaderSidebar({ instance, tab, onTab, surahList, view, onSelect, autoFocus, grid, className = "" }) {
   const [query, setQuery] = useState("");
   const listRef = useRef(null);
   const surahName = useMemo(() => Object.fromEntries(surahList.map((s) => [s.id, s.en])), [surahList]);
@@ -120,9 +120,11 @@ export default function ReaderSidebar({ instance, tab, onTab, surahList, view, o
       <nav
         ref={listRef}
         aria-label={isSurahTab ? "Surahs" : "Parahs"}
-        className="scroll-thin relative -mr-1 min-h-0 flex-1 space-y-0.5 overflow-y-auto pr-1"
+        className={`scroll-thin relative -mr-1 min-h-0 flex-1 overflow-y-auto pr-1 ${
+          grid ? "grid content-start gap-1 sm:grid-cols-2 lg:grid-cols-3" : "space-y-0.5"
+        }`}
       >
-        {empty && <p className="p-2 text-sm text-ink/60">No {tab} found.</p>}
+        {empty && <p className="col-span-full p-2 text-sm text-ink/60">No {tab} found.</p>}
 
         {isSurahTab
           ? surahs.map((s) => {
