@@ -263,7 +263,7 @@ function QuranReader() {
               browsePanel("desk", {
                 compact: true,
                 gridCols: "grid-cols-3 sm:grid-cols-5",
-                gridHeight: "h-[460px]",
+                gridHeight: "h-[480px]",
                 className: "max-h-[calc(100vh-6rem)]",
               })
             )}

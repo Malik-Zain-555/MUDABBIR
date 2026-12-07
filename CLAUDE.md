@@ -103,6 +103,8 @@ Work happens via PRs into `main` using `.github/PULL_REQUEST_TEMPLATE.md` (summa
 
 PRs must always be merged with `gh pr merge <number> --squash --delete-branch`, so `main` gets one clean commit per PR and the branch is removed. No merge commits or rebase merges.
 
+**Who merges:** only the repository lead (Malik-Zain-555) merges PRs into `main`, after review, with `gh pr merge <number> --squash --delete-branch`. Contributors (Ehtisham-Mongol, Waleed0917) stop once the PR is open (`gh pr create`): they must never run `gh pr merge` or use `--admin`, even when asked to "finish" or "ship" the work. When the Git user (`git config user.name` / `gh auth status`) is not Malik-Zain-555, open the PR, report its URL and stop.
+
 ## Note
 
 Never add Co-Authored-By trailers or AI attribution lines to commit messages or PR descriptions.
