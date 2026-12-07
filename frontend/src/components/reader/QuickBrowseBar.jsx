@@ -1,71 +1,48 @@
-import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
-import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ChevronDown, Search } from "lucide-react";
 import { JUZ_NAMES } from "../../data/quranMeta";
-
-const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent);
+import { EASE } from "../ui/motion";
+import { plain } from "./readerUtils";
 
 const TABS = [
   { id: "surah", label: "Surah", count: 114 },
   { id: "parah", label: "Parah", count: 30 },
 ];
 
-const ARROW =
-  "hidden h-8 w-8 shrink-0 items-center justify-center rounded-full border border-emerald-deep/15 bg-surface text-emerald-deep transition hover:bg-sage-tint focus-visible:outline-2 focus-visible:outline-emerald-deep disabled:pointer-events-none disabled:opacity-30 md:inline-flex";
+const CARD =
+  "flex h-full w-full flex-col items-center justify-center gap-0.5 rounded-xl border px-2 py-2 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-deep";
+const cardTone = (active) =>
+  active
+    ? "border-emerald-deep bg-emerald-deep text-white shadow-md shadow-emerald-deep/20"
+    : "border-emerald-deep/10 bg-alabaster text-emerald-deep hover:border-emerald-deep/30 hover:bg-sage-tint";
 
-// Always-visible Surah | Parah switch with a horizontal chip strip of every
-// Surah or Parah. The Search button opens the full QuickSwitcher grid.
-export default function QuickBrowseBar({ tab, onTab, surahList, view, onSelect, onOpenSearch }) {
-  const stripRef = useRef(null);
-  const centeredOnce = useRef(false);
-  const [edges, setEdges] = useState({ left: false, right: true });
+// Collapsible Surah | Parah grid selector above the banner. Open when the
+// reader loads; collapses after a pick so it doesn't push the verses down.
+export default function QuickBrowseBar({ tab, onTab, surahList, view, onSelect }) {
+  const [expanded, setExpanded] = useState(true);
+  const [query, setQuery] = useState("");
 
-  const items =
-    tab === "surah"
-      ? surahList.map((s) => ({ id: s.id, label: s.en }))
-      : JUZ_NAMES.map((n, i) => ({ id: i + 1, label: n.en }));
+  const surahs = useMemo(() => {
+    const q = plain(query);
+    if (!q) return surahList;
+    return surahList.filter((s) => String(s.id) === q || plain(s.en).includes(q) || plain(s.ar).includes(q));
+  }, [surahList, query]);
 
-  const updateEdges = () => {
-    const el = stripRef.current;
-    if (!el) return;
-    setEdges({ left: el.scrollLeft > 4, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
+  const pick = (kind, id) => {
+    setExpanded(false);
+    onSelect(kind, id);
   };
 
-  // Track whether the strip can scroll further (also after resizes)
-  useEffect(() => {
-    const el = stripRef.current;
-    if (!el) return undefined;
-    const ro = new ResizeObserver(() => {
-      setEdges({ left: el.scrollLeft > 4, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4 });
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-
-  // Centre the active chip inside the strip. This scrolls the strip only;
-  // element.scrollIntoView would also move the page (and undo deep-link scrolls).
-  useEffect(() => {
-    const strip = stripRef.current;
-    const chip = strip?.querySelector('[aria-current="true"]');
-    if (!strip || !chip) return;
-    const left = chip.offsetLeft - strip.clientWidth / 2 + chip.offsetWidth / 2;
-    // Jump straight there on first render, glide on later changes
-    strip.scrollTo({ left: Math.max(left, 0), behavior: centeredOnce.current ? "smooth" : "auto" });
-    centeredOnce.current = true;
-  }, [tab, view]);
-
-  const scrollBy = (dir) => {
-    const el = stripRef.current;
-    el?.scrollBy({ left: dir * el.clientWidth * 0.7, behavior: "smooth" });
+  const chooseTab = (id) => {
+    onTab(id);
+    setExpanded(true);
   };
 
   return (
-    <nav
-      aria-label="Browse surahs and parahs"
-      className="mb-4 flex flex-col gap-3 rounded-2xl border border-emerald-deep/10 bg-surface p-2.5 shadow-sm md:flex-row md:items-center"
-    >
-      <div className="flex shrink-0 items-center gap-2">
-        <div role="tablist" aria-label="Browse by" className="flex rounded-full bg-sage-tint p-1">
+    <nav aria-label="Browse surahs and parahs" className="mb-4 rounded-2xl border border-emerald-deep/10 bg-surface p-2.5 shadow-sm">
+      <div className="flex items-center gap-2">
+        <div role="tablist" aria-label="Browse by" className="grid flex-1 grid-cols-2 gap-1 rounded-xl bg-sage-tint p-1">
           {TABS.map((t) => {
             const active = t.id === tab;
             return (
@@ -74,72 +51,117 @@ export default function QuickBrowseBar({ tab, onTab, surahList, view, onSelect, 
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => onTab(t.id)}
-                className={`relative isolate rounded-full px-3.5 py-1.5 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-emerald-deep ${
+                aria-controls="browse-grid"
+                onClick={() => chooseTab(t.id)}
+                className={`relative isolate rounded-lg px-3 py-2 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-emerald-deep sm:text-base ${
                   active ? "text-white" : "text-emerald-deep/70 hover:text-emerald-deep"
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="browse-tab"
-                    className="absolute inset-0 -z-10 rounded-full bg-emerald-deep shadow-sm"
+                    className="absolute inset-0 -z-10 rounded-lg bg-emerald-deep shadow-sm"
                     transition={{ type: "spring", stiffness: 400, damping: 34 }}
                   />
                 )}
-                {t.label}{" "}
-                <span className={active ? "text-gold-accent" : "text-emerald-deep/50"}>({t.count})</span>
+                {t.label} <span className={active ? "text-gold-accent" : "text-emerald-deep/50"}>({t.count})</span>
               </button>
             );
           })}
         </div>
         <button
           type="button"
-          onClick={onOpenSearch}
-          aria-haspopup="dialog"
-          aria-keyshortcuts={IS_MAC ? "Meta+K /" : "Control+K /"}
-          className="ml-auto inline-flex h-9 items-center gap-2 rounded-full border border-emerald-deep/15 bg-surface px-3 text-sm font-semibold text-emerald-deep transition hover:border-emerald-deep hover:bg-sage-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-deep md:ml-0"
+          onClick={() => setExpanded((e) => !e)}
+          aria-expanded={expanded}
+          aria-controls="browse-grid"
+          className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-emerald-deep/15 bg-surface px-3 text-sm font-semibold text-emerald-deep transition hover:bg-sage-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-deep"
         >
-          <Search className="h-4 w-4" aria-hidden="true" />
-          <span className="md:sr-only">View all</span>
-          <kbd className="hidden rounded-md border border-emerald-deep/15 bg-alabaster px-1.5 py-0.5 font-sans text-[11px] font-semibold text-ink/55 sm:inline">
-            {IS_MAC ? "⌘K" : "Ctrl K"}
-          </kbd>
+          <span className="hidden sm:inline">{expanded ? "Hide grid" : "Show grid"}</span>
+          <ChevronDown className={`h-4 w-4 transition-transform duration-300 ${expanded ? "rotate-180" : ""}`} aria-hidden="true" />
+          <span className="sr-only sm:hidden">{expanded ? "Hide grid" : "Show grid"}</span>
         </button>
       </div>
 
-      <div className="flex min-w-0 flex-1 items-center gap-1.5">
-        <button type="button" className={ARROW} onClick={() => scrollBy(-1)} disabled={!edges.left} aria-label="Scroll left">
-          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-        </button>
-        <ul
-          ref={stripRef}
-          onScroll={updateEdges}
-          className="scroll-thin relative flex min-w-0 flex-1 items-center gap-2 overflow-x-auto pb-1"
-        >
-          {items.map((it) => {
-            const active = view.kind === tab && view.id === it.id;
-            return (
-              <li key={it.id} className="shrink-0">
-                <button
-                  type="button"
-                  onClick={() => onSelect(tab, it.id)}
-                  aria-current={active ? "true" : undefined}
-                  className={`whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-emerald-deep ${
-                    active
-                      ? "bg-emerald-deep text-white shadow-md shadow-emerald-deep/20"
-                      : "bg-sage-tint text-emerald-deep hover:bg-emerald-deep/10"
-                  }`}
-                >
-                  <span className={active ? "text-gold-accent" : "text-emerald-deep/55"}>{it.id}.</span> {it.label}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-        <button type="button" className={ARROW} onClick={() => scrollBy(1)} disabled={!edges.right} aria-label="Scroll right">
-          <ChevronRight className="h-4 w-4" aria-hidden="true" />
-        </button>
-      </div>
+      <AnimatePresence initial={false}>
+        {expanded && (
+          <motion.div
+            id="browse-grid"
+            key="grid"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3, ease: EASE }}
+            className="overflow-hidden"
+          >
+            {tab === "parah" ? (
+              <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
+                {JUZ_NAMES.map((n, i) => {
+                  const id = i + 1;
+                  const active = view.kind === "parah" && view.id === id;
+                  return (
+                    <li key={id}>
+                      <button
+                        type="button"
+                        onClick={() => pick("parah", id)}
+                        aria-current={active ? "true" : undefined}
+                        className={`${CARD} ${cardTone(active)}`}
+                      >
+                        <span className={`text-xs font-bold ${active ? "text-gold-accent" : "text-emerald-deep/55"}`}>{id}</span>
+                        <span lang="ar" dir="rtl" className="font-arabic text-lg leading-[1.8]">
+                          {n.ar}
+                        </span>
+                        <span className={`w-full truncate text-xs font-semibold ${active ? "text-white/85" : "text-ink/65"}`}>
+                          {n.en}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <div className="mt-3">
+                <div className="relative mb-2">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/40" aria-hidden="true" />
+                  <input
+                    type="search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && surahs[0] && pick("surah", surahs[0].id)}
+                    placeholder="Search surah name or number"
+                    aria-label="Search surah"
+                    className="w-full rounded-xl border border-emerald-deep/15 bg-alabaster py-2 pl-9 pr-3 text-sm transition focus-visible:border-emerald-deep focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-accent/50"
+                  />
+                </div>
+                {surahs.length === 0 ? (
+                  <p className="p-2 text-sm text-ink/60">No surah found.</p>
+                ) : (
+                  <ul className="scroll-thin grid max-h-[22rem] grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+                    {surahs.map((s) => {
+                      const active = view.kind === "surah" && view.id === s.id;
+                      return (
+                        <li key={s.id}>
+                          <button
+                            type="button"
+                            onClick={() => pick("surah", s.id)}
+                            aria-current={active ? "true" : undefined}
+                            className={`${CARD} ${cardTone(active)}`}
+                          >
+                            <span className={`text-xs font-bold ${active ? "text-gold-accent" : "text-emerald-deep/55"}`}>{s.id}</span>
+                            <span className="w-full truncate text-sm font-semibold">{s.en}</span>
+                            <span lang="ar" dir="rtl" className="font-arabic text-lg leading-[1.8]">
+                              {s.ar}
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </nav>
   );
 }

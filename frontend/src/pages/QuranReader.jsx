@@ -278,7 +278,6 @@ function QuranReader() {
                 surahList={surahList}
                 view={view}
                 onSelect={selectView}
-                onOpenSearch={() => setSwitcherOpen(true)}
               />
               {banner}
               <ReaderToolbar
