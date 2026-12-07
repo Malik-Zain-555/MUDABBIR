@@ -1,62 +1,51 @@
 -- =====================================================================
--- 99_drop_new_tables.sql   (OPTIONAL safety tool)
+-- 99_drop_new_tables.sql   (OPTIONAL reset tool)
 --
--- WHAT : deletes the 32 tables made by 02_mudabbir_schema.sql, in the
---        right order, so you can run 02 again from a clean state.
--- WHEN : only if you ran an older/wrong version of 02 and want to
---        start that part over, or if the design changes while the
---        tables are still empty.
--- SAFE : it does NOT touch SURAH, AYAT, TRANSLATOR, TRANSLATION
---        (the Quran data you already loaded).
--- WARNING: it deletes every row in the 32 tables. Never run it once
---          real data (users, courses) is in them.
+-- WHAT : drops the 19 tables made by 02_mudabbir_schema_v5.sql,
+--        children before parents, so 02 can be run again from clean.
+-- SAFE : it does NOT touch SUR and AYAAT (the loaded Quran data).
+-- WHEN : you ran a wrong/old version of 02, or the design changed
+--        while the tables are still empty.
+-- WARNING: deletes every row in those 19 tables. Never run it on a
+--          database that holds real users, courses or results.
 --
--- If an OLD version of 02 was run before (with TOPIC_* table names),
--- the DROP lines for those old names are at the bottom of this file.
--- "table or view does not exist" errors are normal and harmless here.
+-- CONNECT AS: user MUDABBIR, then F5 (Run Script).
+-- "ORA-00942: table or view does not exist" just means that table was
+-- never created; it is harmless here. PURGE skips the recycle bin.
+-- Tables from later migrations (03_..., 04_...) that point at these
+-- (e.g. USERS) must be dropped first by that migration's own undo steps.
 -- =====================================================================
-DROP TABLE assessment_result      CASCADE CONSTRAINTS PURGE;
-DROP TABLE learner_answer         CASCADE CONSTRAINTS PURGE;
-DROP TABLE assessment_attempt     CASCADE CONSTRAINTS PURGE;
-DROP TABLE assessment_question    CASCADE CONSTRAINTS PURGE;
-DROP TABLE assessment             CASCADE CONSTRAINTS PURGE;
-DROP TABLE mcc_certificate        CASCADE CONSTRAINTS PURGE;
-DROP TABLE completion_record      CASCADE CONSTRAINTS PURGE;
-DROP TABLE mcc_feedback           CASCADE CONSTRAINTS PURGE;
-DROP TABLE module_progress        CASCADE CONSTRAINTS PURGE;
-DROP TABLE mcc_progress           CASCADE CONSTRAINTS PURGE;
-DROP TABLE payment                CASCADE CONSTRAINTS PURGE;
-DROP TABLE registration_status    CASCADE CONSTRAINTS PURGE;
-DROP TABLE registration           CASCADE CONSTRAINTS PURGE;
-DROP TABLE mcc_offering           CASCADE CONSTRAINTS PURGE;
-DROP TABLE ai_generated_content   CASCADE CONSTRAINTS PURGE;
-DROP TABLE subject_khutba         CASCADE CONSTRAINTS PURGE;
-DROP TABLE subject_summary        CASCADE CONSTRAINTS PURGE;
-DROP TABLE khutba                 CASCADE CONSTRAINTS PURGE;
-DROP TABLE summary                CASCADE CONSTRAINTS PURGE;
-DROP TABLE mcc_content            CASCADE CONSTRAINTS PURGE;
-DROP TABLE subject_mcc            CASCADE CONSTRAINTS PURGE;
-DROP TABLE mcc                    CASCADE CONSTRAINTS PURGE;
-DROP TABLE ayat_question          CASCADE CONSTRAINTS PURGE;
-DROP TABLE subject_surah          CASCADE CONSTRAINTS PURGE;
-DROP TABLE subject_ayat           CASCADE CONSTRAINTS PURGE;
-DROP TABLE tafseer                CASCADE CONSTRAINTS PURGE;
-DROP TABLE subject                CASCADE CONSTRAINTS PURGE;
-DROP TABLE scholar_approval       CASCADE CONSTRAINTS PURGE;
-DROP TABLE learner                CASCADE CONSTRAINTS PURGE;
-DROP TABLE scholar                CASCADE CONSTRAINTS PURGE;
-DROP TABLE admin                  CASCADE CONSTRAINTS PURGE;
-DROP TABLE app_user               CASCADE CONSTRAINTS PURGE;
 
--- ---------------------------------------------------------------------
--- Only needed if the FIRST version of 02 (with TOPIC names) was run.
--- (Run the lines above first, then these.)
--- ---------------------------------------------------------------------
-DROP VIEW  v_approved_ai_content;
-DROP VIEW  v_offering_seats;
-DROP TABLE topic_khutba           CASCADE CONSTRAINTS PURGE;
-DROP TABLE topic_summary          CASCADE CONSTRAINTS PURGE;
-DROP TABLE topic_mcc              CASCADE CONSTRAINTS PURGE;
-DROP TABLE topic_surah            CASCADE CONSTRAINTS PURGE;
-DROP TABLE topic_ayat             CASCADE CONSTRAINTS PURGE;
-DROP TABLE topic                  CASCADE CONSTRAINTS PURGE;
+-- Module 7 - assessments (deepest children first)
+DROP TABLE learner_attempt       PURGE;
+DROP TABLE assessment_attempt    PURGE;
+DROP TABLE assessment_questions  PURGE;
+DROP TABLE mcc_assessments       PURGE;
+DROP TABLE assessment_type       PURGE;
+
+-- Module 6 and 5 - progress and offerings
+DROP TABLE mcc_progress          PURGE;
+DROP TABLE mcc_offering          PURGE;
+
+-- Module 3 - AI content
+DROP TABLE khutbaat              PURGE;
+DROP TABLE subject_summary       PURGE;
+
+-- Module 2 - MCC
+DROP TABLE mcc_registration      PURGE;
+DROP TABLE reviews_on_mcc        PURGE;
+DROP TABLE clos                  PURGE;
+DROP TABLE mcc_units             PURGE;
+DROP TABLE mcc                   PURGE;
+
+-- Module 1 - subjects (SUR and AYAAT stay)
+DROP TABLE ayat_questions        PURGE;
+DROP TABLE subject_ayaat         PURGE;
+DROP TABLE subjects              PURGE;
+DROP TABLE subjects_categories   PURGE;
+
+-- Module 4 - users (last: almost everything points here)
+DROP TABLE users                 PURGE;
+
+-- Check: only SUR and AYAAT should be left (plus any 03_/04_ tables)
+SELECT table_name FROM user_tables ORDER BY table_name;

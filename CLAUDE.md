@@ -22,7 +22,7 @@ npm run dev        # Vite dev server, http://localhost:5173
 npm run build
 npm run lint       # ESLint (flat config, react-hooks + react-refresh)
 ```
-Needs `frontend/.env` with `VITE_API_URL` (backend base URL, no trailing slash).
+Needs `frontend/.env` (copy `frontend/.env.example`) with `VITE_API_URL` (backend base URL, no trailing slash).
 
 Backend (run inside `backend/`, managed with `uv`, Python 3.15 per `.python-version`):
 ```
@@ -30,14 +30,14 @@ uv sync
 uv run fastapi dev main.py     # dev server on :8000
 uv export --no-hashes --no-emit-project -o requirements.txt   # regenerate after changing deps (used for deployment)
 ```
-Needs `backend/.env` with `DB_USER`, `DB_PASSWORD`, `DB_DSN`, `WALLET_DIR`, `WALLET_PASSWORD`. The Oracle Cloud wallet lives in `backend/wallet/` (git-ignored). The connection pool is created at import time, so the app will not start without a reachable DB.
+Needs `backend/.env` (copy `backend/.env.example`): `DB_USER`, `DB_PASSWORD`, `DB_DSN`, `WALLET_DIR`, `WALLET_PASSWORD`. With `WALLET_DIR` empty the pool connects to local Oracle 26ai Free (`DB_DSN` defaults to `localhost:1521/FREEPDB1`); with it set, it uses the Oracle Cloud wallet in `backend/wallet/` (git-ignored) and `DB_DSN` is a TNS alias. The connection pool is created at import time, so the app will not start without a reachable DB. Routes in `main.py` are grouped under `# --- QURAN ROUTES ---`, `# --- AUTH ROUTES ---`, `# --- TEAM ROUTES ---`.
 
 Database loaders (run inside `database/`):
 ```
-python load_quran.py [--check]        # local Oracle Free (localhost:1521/FREEPDB1)
-python load_quran_cloud.py [--check]  # Oracle Autonomous DB, wallet in database/wallet/
+python load_quran.py [--check]        # local Oracle 26ai Free (localhost:1521/FREEPDB1); env DB_USER/DB_DSN/DB_PASSWORD override
+python load_quran_cloud.py [--check]  # Oracle Autonomous DB, wallet in database/wallet/ (still pre-v5 table names)
 ```
-`--check` validates the CSVs without connecting. Loaders truncate and reload, so they are safe to re-run.
+`--check` validates the CSVs without connecting. Loaders empty and reload the Quran tables, so they are safe to re-run.
 
 ## Architecture notes
 
@@ -47,20 +47,26 @@ python load_quran_cloud.py [--check]  # Oracle Autonomous DB, wallet in database
 
 **Backend.** `/api/all` is memoized with `lru_cache` (Quran data is static; restart to refresh). CORS allows `localhost:5173`, `localhost:3000` and the deployed `https://mudabbir.onrender.com` — add new origins there.
 
-**Schema is mid-migration to Logical Design v4 — the live DB does not match `database/README.md`.** The README documents the original snake_case build (`surah`, `ayat`, `01` → loader → `02_mudabbir_schema.sql`, 36 tables). The current schema the backend uses is v4:
-1. `00_setup.sql` → `01_quran_core.sql` → loader
-2. `03_module1_v4_changes.sql` Part A: renames `surah`→`sur`, `ayat`→`ayaat`, columns to camelCase (`surahNumber`, `surahName`, `surahNameEng`, `ayatId`, `ayatNumber`, `arabicText`), and copies one Urdu (`translation`, Jalandhry) and one English (`translationEng`, Saheeh International) translation into `ayaat`.
-3. `02_mudabbir_schema_v4.sql` for the remaining tables (Module 1 tables in camelCase: `subjectsCategories`, `subjects`, `subject_ayaat`, `ayat_questions`; other modules stay snake_case).
-4. Part C of `03` (drop `translator`/`translation`) is deferred.
+**Schema is v5: 21 tables in 7 modules**, matching `docs/design-diagrams/Mudabbir - Logical Design.docx` and `5. ERD.png`. Local setup (Oracle 26ai Free, `localhost:1521/FREEPDB1`, user `mudabbir`), in order:
+1. `00_setup.sql` as SYS (creates user `mudabbir`, `CHANGE_ME` password)
+2. `01_quran_core.sql`: `SUR`, `AYAAT`
+3. `python load_quran.py --check` then `python load_quran.py`: fills every NOT NULL column (`revelationPeriod` MAKKI/MADANI, `total_rukuhaat` from `data/surah.csv`, `tarteebeMushaf`, Urdu `translation` = Jalandhry, `translationEng` = Saheeh International)
+4. `02_mudabbir_schema_v5.sql`: the other 19 (`USERS`, `SUBJECTS_CATEGORIES`, `SUBJECTS`, `SUBJECT_AYAAT`, `AYAT_QUESTIONS`, `MCC`, `MCC_UNITS`, `CLOS`, `REVIEWS_ON_MCC`, `MCC_REGISTRATION`, `SUBJECT_SUMMARY`, `KHUTBAAT`, `MCC_OFFERING`, `MCC_PROGRESS`, `ASSESSMENT_TYPE`, `MCC_ASSESSMENTS`, `ASSESSMENT_QUESTIONS`, `ASSESSMENT_ATTEMPT`, `LEARNER_ATTEMPT`)
+5. Later migrations as new numbered files: `03_team_showcase.sql` (team page tables, plus the re-runnable `03_team_showcase_seed.sql` for its data) and `04_auth_verification.sql` (USERS auth columns + `email_verification`) are reserved.
 
-Backend SQL must use the v4 names. `02_mudabbir_schema.sql` and `99_drop_new_tables.sql` belong to the pre-v4 layout.
+`99_drop_new_tables.sql` drops the 19 tables of `02` (children first, keeps SUR/AYAAT). `load_quran_cloud.py` still targets the pre-v5 layout. There are no `translator`/`translation` tables any more; translations live in `AYAAT`.
 
-**Data conventions** (from `database/README.md`, still valid):
+**Schema rules** (details in `database/README.md`):
+- Column names are exactly the Logical Design's, including its spellings (`prefferedLanguage`, `regitrationId`, `MccSequnce`, `Leraning_level`, `Teacing_strategy`, `assessmentAtempted`, `assessmentSeqence`, `assessementWeight`). Backend SQL must use them as written; never quote identifiers.
+- One `USERS` table (not `app_user`, no subtype tables): `role` is LEARNER/SCHOLAR/ADMIN, `account_status` is PENDING/ACTIVE/REJECTED/BLOCKED, `password` holds a hash only. FKs such as `scholar_id`/`approved_by` point at `USERS.user_id` and can't check the role, so the backend must.
+- `AYAT_QUESTIONS` has key (`ayat_id`, `question_no`), so `ASSESSMENT_QUESTIONS` and `LEARNER_ATTEMPT` carry `ayat_id` and use composite FKs (avoids ORA-02270). 36 FK attributes in the design = 35 FK constraints (one composite into `MCC_ASSESSMENTS`).
+- Allowed status/role values are `CHECK` constraints; auto-numbers are `GENERATED BY DEFAULT AS IDENTITY`.
+
+**Data conventions:**
 - `ayatId = surahNumber * 1000 + ayatNumber` (2:255 → `2255`). `ayatId = 1001` is 1:1, the bismillah; the backend excludes it from surah lists and serves it separately, and the UI shows it above every surah except 9.
 - Arabic text is stored with diacritics and without a leading bismillah.
-- `USER` is reserved in Oracle, so the user entity is `app_user`; role subtypes (`learner`, `scholar`, `admin`) share `user_id` and the DB rejects a subtype row whose `app_user.role` doesn't match. Allowed status/role values are enforced by `CHECK` constraints.
 - Use the term "subject", not "topic", in code.
-- Every schema change must be committed as a `.sql` file in `database/`; never change the DB by hand only. Keep `CHANGE_ME` in `00_setup.sql`.
+- Every schema change must be committed as a new numbered `.sql` file in `database/`; never edit `00`–`02` for new work or change the DB by hand only. Keep `CHANGE_ME` in `00_setup.sql`.
 
 ## Workflow
 
