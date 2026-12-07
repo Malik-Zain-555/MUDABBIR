@@ -9,7 +9,7 @@ Mudabbir is a university FYP: a "Subject Specific Study of Quran al-Hakeem" plat
 - `frontend/` — React 19 + Vite + Tailwind v4 (via `@tailwindcss/vite`), plain JSX, no TypeScript, no router library.
 - `backend/` — FastAPI app in a single file, `backend/main.py`, talking to Oracle via `oracledb` (thin mode, wallet).
 - `database/` — Oracle 26ai SQL scripts plus one-time Python CSV loaders. Not part of the running app.
-- `docs/` — design diagrams, Logical Design v4 (`.docx`), FYP blueprint, subject ayaat/question spreadsheets. Reference only.
+- `docs/` — design diagrams, Logical Design (`.docx`, v5 camelCase), FYP blueprint, subject ayaat/question spreadsheets. Reference only.
 
 There are no automated tests in the repo.
 
@@ -35,7 +35,7 @@ Needs `backend/.env` (copy `backend/.env.example`): `DB_USER`, `DB_PASSWORD`, `D
 Database loaders (run inside `database/`):
 ```
 python load_quran.py [--check]        # local Oracle 26ai Free (localhost:1521/FREEPDB1); env DB_USER/DB_DSN/DB_PASSWORD override
-python load_quran_cloud.py [--check]  # Oracle Autonomous DB, wallet in database/wallet/ (still pre-v5 table names)
+python load_quran_cloud.py [--check]  # Oracle Autonomous DB, wallet in database/wallet/; reuses load_quran.py's checks and INSERTs
 ```
 `--check` validates the CSVs without connecting. Loaders empty and reload the Quran tables, so they are safe to re-run.
 
@@ -47,19 +47,19 @@ python load_quran_cloud.py [--check]  # Oracle Autonomous DB, wallet in database
 
 **Backend.** `/api/all` is memoized with `lru_cache` (Quran data is static; restart to refresh). CORS allows `localhost:5173`, `localhost:3000` and the deployed `https://mudabbir.onrender.com` — add new origins there.
 
-**Schema is v5: 21 tables in 7 modules**, matching `docs/design-diagrams/Mudabbir - Logical Design.docx` and `5. ERD.png`. Local setup (Oracle 26ai Free, `localhost:1521/FREEPDB1`, user `mudabbir`), in order:
+**Schema is v5: 21 tables in 7 modules**, matching `docs/design-diagrams/Mudabbir - Logical Design.docx` and `5. ERD.png`. Both the local DB (Oracle 26ai Free, `localhost:1521/FREEPDB1`, user `mudabbir`) and the cloud schema (`mudabbir_low`, 21 project tables + Oracle's `DBTOOLS$EXECUTION_HISTORY`) are built this way, in order:
 1. `00_setup.sql` as SYS (creates user `mudabbir`, `CHANGE_ME` password)
 2. `01_quran_core.sql`: `SUR`, `AYAAT`
-3. `python load_quran.py --check` then `python load_quran.py`: fills every NOT NULL column (`revelationPeriod` MAKKI/MADANI, `total_rukuhaat` from `data/surah.csv`, `tarteebeMushaf`, Urdu `translation` = Jalandhry, `translationEng` = Saheeh International)
+3. `python load_quran.py --check` then `python load_quran.py`: fills every NOT NULL column (`revelationPeriod` MAKKI/MADANI, `totalRukuhaat`/`totalAyaat` from `data/surah.csv`, `tarteebeMushaf`, Urdu `translation` = Jalandhry, `translationEng` = Saheeh International)
 4. `02_mudabbir_schema_v5.sql`: the other 19 (`USERS`, `SUBJECTS_CATEGORIES`, `SUBJECTS`, `SUBJECT_AYAAT`, `AYAT_QUESTIONS`, `MCC`, `MCC_UNITS`, `CLOS`, `REVIEWS_ON_MCC`, `MCC_REGISTRATION`, `SUBJECT_SUMMARY`, `KHUTBAAT`, `MCC_OFFERING`, `MCC_PROGRESS`, `ASSESSMENT_TYPE`, `MCC_ASSESSMENTS`, `ASSESSMENT_QUESTIONS`, `ASSESSMENT_ATTEMPT`, `LEARNER_ATTEMPT`)
 5. Later migrations as new numbered files: `03_team_showcase.sql` (team page tables, plus the re-runnable `03_team_showcase_seed.sql` for its data) and `04_auth_verification.sql` (USERS auth columns + `email_verification`) are reserved.
 
-`99_drop_new_tables.sql` drops the 19 tables of `02` (children first, keeps SUR/AYAAT). `load_quran_cloud.py` still targets the pre-v5 layout. There are no `translator`/`translation` tables any more; translations live in `AYAAT`.
+`99_drop_new_tables.sql` drops the 19 tables of `02` (children first, keeps SUR/AYAAT). There are no `translator`/`translation` tables any more; translations live in `AYAAT`.
 
 **Schema rules** (details in `database/README.md`):
-- Column names are exactly the Logical Design's, including its spellings (`prefferedLanguage`, `regitrationId`, `MccSequnce`, `Leraning_level`, `Teacing_strategy`, `assessmentAtempted`, `assessmentSeqence`, `assessementWeight`). Backend SQL must use them as written; never quote identifiers.
-- One `USERS` table (not `app_user`, no subtype tables): `role` is LEARNER/SCHOLAR/ADMIN, `account_status` is PENDING/ACTIVE/REJECTED/BLOCKED, `password` holds a hash only. FKs such as `scholar_id`/`approved_by` point at `USERS.user_id` and can't check the role, so the backend must.
-- `AYAT_QUESTIONS` has key (`ayat_id`, `question_no`), so `ASSESSMENT_QUESTIONS` and `LEARNER_ATTEMPT` carry `ayat_id` and use composite FKs (avoids ORA-02270). 36 FK attributes in the design = 35 FK constraints (one composite into `MCC_ASSESSMENTS`).
+- Every column is camelCase exactly as in the Logical Design (`userId`, `scholarId`, `subjectId`, `ayatId`, `questionNo`, `mccId`, `accountStatus`, `registrationId`, `assessmentId`, `attemptId`, `nameMeaning`, `totalRukuhaat`, `totalAyaat`), including its preserved spellings (`prefferedLanguage`, `regitrationId`, `regitrationDate`, `mccSequnce`, `leraningLevel`, `teacingStrategy`, `assessmentAtempted`, `assessmentSeqence`, `assessementWeight`). `MCC_REGISTRATION`'s key is `regitrationId`, but columns referencing it are `registrationId`. Table names are UPPER_SNAKE. Backend SQL must use the names as written; never quote identifiers (Oracle stores them uppercase).
+- One `USERS` table (not `app_user`, no subtype tables): `role` is LEARNER/SCHOLAR/ADMIN, `accountStatus` is PENDING/ACTIVE/REJECTED/BLOCKED, `password` holds a hash only. FKs such as `scholarId`/`approvedBy` point at `USERS.user_id` and can't check the role, so the backend must.
+- `AYAT_QUESTIONS` has key (`ayatId`, `questionNo`), so `ASSESSMENT_QUESTIONS` and `LEARNER_ATTEMPT` carry `ayatId` and use composite FKs (avoids ORA-02270). 36 FK attributes in the design = 35 FK constraints (one composite into `MCC_ASSESSMENTS`).
 - Allowed status/role values are `CHECK` constraints; auto-numbers are `GENERATED BY DEFAULT AS IDENTITY`.
 
 **Data conventions:**

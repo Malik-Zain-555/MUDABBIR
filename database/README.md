@@ -30,7 +30,7 @@ database/
 ├── load_quran.py              fills SUR and AYAAT from data/*.csv
 ├── 02_mudabbir_schema_v5.sql  creates the other 19 tables                     (run as mudabbir)
 ├── 99_drop_new_tables.sql     OPTIONAL: drops the 19 tables from 02 so you can redo it
-├── load_quran_cloud.py        old loader for the cloud database (pre-v5 layout, not used locally)
+├── load_quran_cloud.py        same load, into Oracle Cloud (Autonomous DB) through database/wallet/
 └── data/
     ├── surah.csv              114 surahs (incl. total_rukuhaat)
     ├── ayat.csv               6,236 ayaat, Arabic text
@@ -92,7 +92,7 @@ python load_quran.py             # asks for the mudabbir password, then loads
 
 - The connection defaults to `mudabbir` @ `localhost:1521/FREEPDB1`. Override with the environment variables `DB_USER`, `DB_DSN`, `DB_PASSWORD`.
 - Safe to re-run: it empties AYAAT and SUR first.
-- How each NOT NULL column is filled: `revelationPeriod` comes from `revelation_place` (Makkah → `MAKKI`, Madinah → `MADANI`), `total_rukuhaat` and `total_ayaat` come from `surah.csv`, `tarteebeMushaf` is the ayat's position 1-6236 in Mushaf order, and `translation` (Urdu, Jalandhry) and `translationEng` (English, Saheeh International) come from `translation.csv`.
+- How each NOT NULL column is filled: `revelationPeriod` comes from `revelation_place` (Makkah → `MAKKI`, Madinah → `MADANI`), `totalRukuhaat` and `totalAyaat` come from `surah.csv` (CSV columns `total_rukuhaat`, `total_ayat`), `tarteebeMushaf` is the ayat's position 1-6236 in Mushaf order, and `translation` (Urdu, Jalandhry) and `translationEng` (English, Saheeh International) come from `translation.csv`.
 
 Quick test: `SELECT arabicText FROM ayaat WHERE ayatId = 2001;` must return `الم` with **no bismillah** in front.
 
@@ -106,6 +106,16 @@ On `mudabbir_dev`: open `02_mudabbir_schema_v5.sql`, press **F5**. The two check
 ### Step 7 - Point the backend at it
 
 Copy `backend/.env.example` to `backend/.env` and set `DB_PASSWORD`. Leave `WALLET_DIR` empty for the local database. Then from `backend/`, run `uv sync` and `uv run fastapi dev main.py`. http://localhost:8000/api/sur should list 114 surahs.
+
+
+### Oracle Cloud (Autonomous Database)
+
+The deployed site reads the cloud schema `mudabbir` (TNS alias `mudabbir_low`), so rebuilding it takes the live Quran reader down for about a minute. Ask the team first.
+
+1. Put the wallet in `database/wallet/` (git-ignored).
+2. In Database Actions (SQL worksheet) or SQL Developer with the wallet, drop the old project tables. Don't touch Oracle's own `DBTOOLS$...` tables.
+3. Run `01_quran_core.sql`, then `python load_quran_cloud.py --check` and `python load_quran_cloud.py` (it asks for the user and wallet passwords; `DB_USER`, `DB_DSN`, `WALLET_DIR`, `DB_PASSWORD` and `WALLET_PASSWORD` can be set as environment variables instead). Then run `02_mudabbir_schema_v5.sql`.
+4. Check: 114 surahs, 6,236 ayaat and 21 project tables. `SELECT COUNT(*) FROM user_tables` shows **22** on the cloud, because `DBTOOLS$EXECUTION_HISTORY` belongs to Database Actions.
 
 ---
 
@@ -129,34 +139,34 @@ The old layout (`surah`, `ayat`, `translator`, `translation`, `app_user` + `lear
 
 ## 5. Rules and conventions
 
-- **Column names are exactly the Logical Design's**, including its mixed camelCase/snake_case and its spellings: `prefferedLanguage`, `regitrationId`, `regitrationDate`, `MccSequnce`, `Leraning_level`, `Teacing_strategy`, `assessmentAtempted`, `assessmentSeqence`, `assessementWeight`. Use these spellings in backend SQL. If a name is ever corrected, correct it in the design document, a new migration and the backend together.
+- **Every column name is camelCase, exactly as in the Logical Design** (`userId`, `scholarId`, `subjectId`, `ayatId`, `questionNo`, `mccId`, `accountStatus`, `registrationId`, `assessmentId`, `attemptId`, `nameMeaning`, `totalRukuhaat`, `totalAyaat`, ...), including its preserved spellings: `prefferedLanguage`, `regitrationId`, `regitrationDate`, `mccSequnce`, `leraningLevel`, `teacingStrategy`, `assessmentAtempted`, `assessmentSeqence`, `assessementWeight`. Note that `MCC_REGISTRATION`'s own key is `regitrationId`, while the columns pointing at it are `registrationId`. Table names stay UPPER_SNAKE as in the ERD. Use these spellings in backend SQL. If a name is ever corrected, correct it in the design document, a new migration and the backend together.
 - Oracle stores unquoted names in UPPERCASE (`surahNumber` is stored as `SURAHNUMBER`). Write them unquoted; never create quoted mixed-case names.
 - **"Subject", never "topic"**, in tables, columns and code.
-- **`USERS`**, not `USER` (reserved) and not the old `app_user`. One table holds every role: `role` is `LEARNER`, `SCHOLAR` or `ADMIN`. Columns like `scholar_id`, `approved_by` or `reviewedBy` point at `USERS.user_id`. A foreign key can't check the role, so **the backend must check it** (for example, only a SCHOLAR may create an MCC).
+- **`USERS`**, not `USER` (reserved) and not the old `app_user`. One table holds every role: `role` is `LEARNER`, `SCHOLAR` or `ADMIN`. Columns like `scholarId`, `approvedBy`, `definedBy` or `reviewedBy` point at `USERS.user_id`. A foreign key can't check the role, so **the backend must check it** (for example, only a SCHOLAR may create an MCC).
 - **`USERS.password` holds a hash** (argon2/bcrypt), never the plain password. `email` is unique.
 - **Ayat id:** `ayatId = surahNumber × 1000 + ayatNumber` (2:255 → `2255`). `ayatId = 1001` is 1:1, the bismillah. The backend leaves it out of surah lists and serves it separately.
 - **Arabic text** is stored with diacritics and **without** a leading bismillah (except 1:1).
 - **Auto-numbers:** `GENERATED BY DEFAULT AS IDENTITY`. Oracle numbers new rows, but an import may still supply its own id.
 - **Allowed values** are `CHECK` constraints, for example:
-  - `USERS.role`: LEARNER, SCHOLAR, ADMIN. `USERS.account_status`: PENDING, ACTIVE, REJECTED, BLOCKED. `prefferedLanguage`: URDU, ENGLISH. `Gender`: MALE, FEMALE. A SCHOLAR needs `highestQualification`.
+  - `USERS.role`: LEARNER, SCHOLAR, ADMIN. `USERS.accountStatus`: PENDING, ACTIVE, REJECTED, BLOCKED. `prefferedLanguage`: URDU, ENGLISH. `gender`: MALE, FEMALE. A SCHOLAR needs `highestQualification`.
   - `SUR.revelationPeriod`: MAKKI, MADANI
-  - `MCC.mcc_status`: DRAFT, PENDING, APPROVED, ARCHIVED
+  - `MCC.mccStatus`: DRAFT, PENDING, APPROVED, ARCHIVED
   - `MCC_REGISTRATION.registrationStatus`: PENDING, ACTIVE, COMPLETED, CANCELLED. `paymentStatus`: UNPAID, PAID, REFUNDED. `feedbackRating`: 1-5.
   - `MCC_OFFERING.offeringStatus`: SCHEDULED, OPEN, CLOSED, CANCELLED, and `endDate > offerDate`
-  - `MCC_PROGRESS.progress_status`: NOT_STARTED, IN_PROGRESS, COMPLETED
-  - `CLOS.Learning_domain` / `Leraning_level`: COGNITIVE C1-C6, AFFECTIVE A1-A5, PSYCHOMOTOR P1-P7
+  - `MCC_PROGRESS.progressStatus`: NOT_STARTED, IN_PROGRESS, COMPLETED
+  - `CLOS.learningDomain` / `leraningLevel`: COGNITIVE C1-C6, AFFECTIVE A1-A5, PSYCHOMOTOR P1-P7
   - assessment types: QUIZ, ASSIGNMENT, MIDTERM, FINAL, and passing marks ≤ total marks
-  - `KHUTBAAT.approval_status`: PENDING, APPROVED, REJECTED
+  - `KHUTBAAT.approvalStatus`: PENDING, APPROVED, REJECTED
 - **Constraint names:** `pk_`, `fk_`, `uq_`, `ck_`; indexes `ix_`. Every foreign-key column has an index (Oracle doesn't add them itself).
 
 ### Composite keys and ORA-02270
 
-`AYAT_QUESTIONS` is a weak entity of `AYAAT`, so its key is **(`ayat_id`, `question_no`)**, and `question_no` restarts at 1 for every ayat. A foreign key has to point at a whole primary or unique key, so a bare `question_no → AYAT_QUESTIONS` fails with **ORA-02270: no matching unique or primary key**. So:
+`AYAT_QUESTIONS` is a weak entity of `AYAAT`, so its key is **(`ayatId`, `questionNo`)**, and `questionNo` restarts at 1 for every ayat. A foreign key has to point at a whole primary or unique key, so a bare `questionNo → AYAT_QUESTIONS` fails with **ORA-02270: no matching unique or primary key**. So:
 
-- `ASSESSMENT_QUESTIONS` gets an `ayat_id` column. Its key is (`mcc_id`, `assessment_id`, `ayat_id`, `question_no`). It has one composite FK (`mcc_id`, `assessment_id`) → `MCC_ASSESSMENTS` and one composite FK (`ayat_id`, `question_no`) → `AYAT_QUESTIONS`.
-- `LEARNER_ATTEMPT` gets an `ayat_id` column. Its key is (`attempt_id`, `ayat_id`, `question_no`), and it has a composite FK (`ayat_id`, `question_no`) → `AYAT_QUESTIONS`.
+- `ASSESSMENT_QUESTIONS` gets an `ayatId` column. Its key is (`mccId`, `assessmentId`, `ayatId`, `questionNo`). It has one composite FK (`mccId`, `assessmentId`) → `MCC_ASSESSMENTS` and one composite FK (`ayatId`, `questionNo`) → `AYAT_QUESTIONS`.
+- `LEARNER_ATTEMPT` gets an `ayatId` column. Its key is (`attemptId`, `ayatId`, `questionNo`), and it has a composite FK (`ayatId`, `questionNo`) → `AYAT_QUESTIONS`.
 
-This is the only place the schema adds something the design document doesn't list. The design's **36 FK attributes** become **35 FK constraints**, because `ASSESSMENT_QUESTIONS.mcc_id` and `.assessment_id` share one composite constraint. Each constraint is tagged `-- FK n` in the scripts.
+This is the only place the schema adds something the design document doesn't list. The design's **36 FK attributes** become **35 FK constraints**, because `ASSESSMENT_QUESTIONS.mccId` and `.assessmentId` share one composite constraint. Each constraint is tagged `-- FK n` in the scripts.
 
 ---
 
