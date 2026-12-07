@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { subjectsUi } from "../../data/subjectsData";
 
 export default function CategoryFilter({ categories, selectedId, onSelect }) {
@@ -13,12 +14,17 @@ export default function CategoryFilter({ categories, selectedId, onSelect }) {
             type="button"
             aria-pressed={active}
             onClick={() => onSelect(c.categoryId)}
-            className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F3D2E] ${
-              active
-                ? "border-[#0F3D2E] bg-[#0F3D2E] text-white"
-                : "border-[#0F3D2E]/30 bg-white text-[#0F3D2E] hover:bg-[#E3EFE8]"
+            className={`relative isolate rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-deep ${
+              active ? "border-emerald-deep text-white" : "border-emerald-deep/15 bg-surface text-emerald-deep hover:bg-sage-tint"
             }`}
           >
+            {active && (
+              <motion.span
+                layoutId="category-active"
+                className="absolute inset-0 -z-10 rounded-full bg-emerald-deep"
+                transition={{ type: "spring", stiffness: 380, damping: 30 }}
+              />
+            )}
             {c.categoryName}
           </button>
         );

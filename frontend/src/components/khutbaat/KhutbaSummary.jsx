@@ -1,18 +1,22 @@
+import { BadgeCheck } from "lucide-react";
 import { khutbaatUi } from "../../data/khutbaatData";
+import RevealOnScroll from "../ui/RevealOnScroll";
+import { surfaceCard } from "../ui/classes";
 
 export default function KhutbaSummary({ summary, approver }) {
   if (!summary) return null;
   return (
-    <section aria-labelledby="khutba-summary" className="rounded-2xl border-2 border-[#0F3D2E]/15 bg-white p-6 shadow-sm sm:p-8">
+    <RevealOnScroll as="section" aria-labelledby="khutba-summary" className={`${surfaceCard} border-gold-accent/30`}>
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <h2 id="khutba-summary" className="text-2xl font-bold text-[#0F3D2E]">
+        <h2 id="khutba-summary" className="text-2xl font-extrabold text-emerald-deep">
           {khutbaatUi.summaryTitle}
         </h2>
-        <span className="rounded-full bg-[#E3EFE8] px-2.5 py-0.5 text-xs font-semibold text-[#0F3D2E]">
+        <span className="inline-flex items-center gap-1 rounded-full border border-gold-accent/50 bg-gold-accent/15 px-2.5 py-0.5 text-xs font-bold text-emerald-deep">
+          <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
           {khutbaatUi.summaryBadge(approver?.userName)}
         </span>
       </div>
-      <p className="border-l-4 border-[#0F3D2E] pl-4 text-base leading-7 text-[#1B2A23]/90">{summary}</p>
-    </section>
+      <p className="border-l-4 border-gold-accent pl-4 text-base leading-7 text-ink/90">{summary}</p>
+    </RevealOnScroll>
   );
 }

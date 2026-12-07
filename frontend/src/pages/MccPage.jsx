@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import "../styles/mcc.css";
-import Navbar from "../components/landing/Navbar";
-import Footer from "../components/landing/Footer";
+import PageShell from "../components/ui/PageShell";
+import { LoadingState, NotFoundState } from "../components/ui/StatusMessage";
 import MccCatalog from "../components/mcc/MccCatalog";
 import MccBanner from "../components/mcc/MccBanner";
 import MccInfoCards from "../components/mcc/MccInfoCards";
@@ -20,25 +19,17 @@ function readMccId() {
 }
 
 function Loading() {
-  return (
-    <p role="status" className="mx-auto max-w-6xl px-4 py-20 text-center text-[#1B2A23]/70">
-      {mccUi.loading}
-    </p>
-  );
+  return <LoadingState label={mccUi.loading} />;
 }
 
 function NotFound() {
   return (
-    <section className="mx-auto max-w-xl px-4 py-20 text-center">
-      <h1 className="text-2xl font-bold text-[#0F3D2E]">{mccUi.notFoundTitle}</h1>
-      <p className="mt-3 text-[#1B2A23]/80">{mccUi.notFoundBody}</p>
-      <a
-        href="/mcc"
-        className="mt-6 inline-block rounded-full bg-[#0F3D2E] px-5 py-2 text-sm font-bold text-white hover:bg-[#17513E] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F3D2E]"
-      >
-        ← {mccUi.backToList}
-      </a>
-    </section>
+    <NotFoundState
+      title={mccUi.notFoundTitle}
+      body={mccUi.notFoundBody}
+      backHref="/mcc"
+      backLabel={mccUi.backToList}
+    />
   );
 }
 
@@ -98,10 +89,6 @@ export default function MccPage() {
   else view = <DetailView mccId={mccId} />;
 
   return (
-    <div className="mcc-page flex min-h-screen flex-col bg-[#F5F5F5] text-[#1B2A23]">
-      <Navbar />
-      <main className="flex-1">{view}</main>
-      <Footer />
-    </div>
+    <PageShell>{view}</PageShell>
   );
 }

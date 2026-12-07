@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import "../styles/subjects.css";
-import Navbar from "../components/landing/Navbar";
-import Footer from "../components/landing/Footer";
+import PageShell from "../components/ui/PageShell";
+import { LoadingState, NotFoundState } from "../components/ui/StatusMessage";
 import SubjectList from "../components/subjects/SubjectList";
 import SubjectBanner from "../components/subjects/SubjectBanner";
 import SubjectDescription from "../components/subjects/SubjectDescription";
@@ -26,25 +25,17 @@ function readSubjectId() {
 }
 
 function Loading() {
-  return (
-    <p role="status" className="mx-auto max-w-6xl px-4 py-20 text-center text-[#1B2A23]/70">
-      {subjectsUi.loading}
-    </p>
-  );
+  return <LoadingState label={subjectsUi.loading} />;
 }
 
 function NotFound() {
   return (
-    <section className="mx-auto max-w-xl px-4 py-20 text-center">
-      <h1 className="text-2xl font-bold text-[#0F3D2E]">{subjectsUi.notFoundTitle}</h1>
-      <p className="mt-3 text-[#1B2A23]/80">{subjectsUi.notFoundBody}</p>
-      <a
-        href="/subjects"
-        className="mt-6 inline-block rounded-full bg-[#0F3D2E] px-5 py-2 text-sm font-bold text-white hover:bg-[#17513E] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F3D2E]"
-      >
-        ← {subjectsUi.backToList}
-      </a>
-    </section>
+    <NotFoundState
+      title={subjectsUi.notFoundTitle}
+      body={subjectsUi.notFoundBody}
+      backHref="/subjects"
+      backLabel={subjectsUi.backToList}
+    />
   );
 }
 
@@ -107,10 +98,6 @@ export default function SubjectsPage() {
   else view = <DetailView subjectId={subjectId} />;
 
   return (
-    <div className="subjects-page flex min-h-screen flex-col bg-[#F5F5F5] text-[#1B2A23]">
-      <Navbar />
-      <main className="flex-1">{view}</main>
-      <Footer />
-    </div>
+    <PageShell>{view}</PageShell>
   );
 }

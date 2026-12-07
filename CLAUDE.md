@@ -41,7 +41,33 @@ python load_quran_cloud.py [--check]  # Oracle Autonomous DB, wallet in database
 
 ## Architecture notes
 
-**Frontend routing is manual.** `src/App.jsx` checks `window.location.pathname`: `/` renders `pages/LandingPage.jsx` (built from `components/landing/*`, static content in `data/landingData.js`, styles in `styles/landing.css`); any other path renders `pages/QuranReader.jsx` (the whole reader lives there). Add new routes as page components in `pages/` and branch on the path in `App.jsx`. Keep hooks out of `App` itself.
+**Frontend routing is manual.** `src/App.jsx` maps `window.location.pathname` to a page: `/` → `pages/LandingPage.jsx` (built from `components/landing/*`, static content in `data/landingData.js`), `/subjects` → `SubjectsPage.jsx`, `/mcc` → `MccPage.jsx`, `/khutbaat` → `KhutbaatPage.jsx`; any other path renders `pages/QuranReader.jsx` (the whole reader lives there). Detail views use query strings (`?subjectId=`, `?mccId=`, `?khutbaId=`). Add new routes as page components in `pages/` and add them to the `routes` map in `App.jsx`. Keep hooks out of `App` itself.
+
+**Design system (everyone uses this: Ehtisham #6–#8, Waleed #9–#13).** Tailwind v4 tokens live in the `@theme` block of `frontend/src/index.css`; fonts load in `frontend/index.html`; icons are `lucide-react`; motion is `framer-motion`. Never put raw hex colours or `font-family` strings in JSX; use the token utilities.
+
+| Token | Value | Utilities / use |
+|---|---|---|
+| `emerald-deep` | `#0A3629` | `bg-emerald-deep`, `text-emerald-deep`, `border-emerald-deep/10`: brand, primary buttons, headings |
+| `emerald-rich` | `#14533E` | hover states, secondary accents |
+| `sage-tint` | `#EAF2EE` | chips, soft panels, hover backgrounds |
+| `alabaster` | `#FAF9F6` | page background |
+| `surface` | `#FFFFFF` | cards |
+| `ink` | `#14221C` | body text (`text-ink/70` for muted) |
+| `gold-accent` | `#C89D54` | AI badges, highlights, geometric accents |
+| `font-sans` | Plus Jakarta Sans | default UI font |
+| `font-arabic` | Amiri Quran / Amiri / Scheherazade New | Arabic, always with `lang="ar" dir="rtl"` |
+| `font-urdu` | Noto Nastaliq Urdu | Urdu, always with `lang="ur" dir="rtl"` |
+
+Custom utilities (also in `index.css`): `bg-islamic-pattern` (emerald background with a low-opacity 8-point-star tile and gold glow, for heroes, banners and the footer), `scroll-thin` (thin emerald scrollbar for boxes that scroll inside a card), `animate-marquee`.
+
+Shared kit in `frontend/src/components/ui/`:
+- `PageShell`: wraps every page (glass sticky `Navbar` + `<main>` + `Footer`) inside `<MotionConfig reducedMotion="user">`, so OS "reduce motion" is respected everywhere. New pages: `return <PageShell>{view}</PageShell>`.
+- `PageHero`: hero/banner with `bg-islamic-pattern` and a staggered fade-up entrance. Props: `eyebrow`, `arabic`, `title` (the `<h1>`), `intro`, `children` (chip row; use `HeroChip` with a lucide `icon`), `backHref`/`backLabel`, `center`, `width`, `className`.
+- `RevealOnScroll`: scroll-triggered fade-up (`whileInView`, `viewport={{ once: true, amount: 0.15 }}`). Props: `as` (`div|section|article|li|ul|ol`), `index` (stagger, adds `index * 0.06s`), `delay`, `y`, `amount`, `className`, plus any HTML attributes. Example: `<RevealOnScroll as="li" index={i} key={id}>…</RevealOnScroll>`. It sets `data-reveal` so print CSS can force it visible.
+- `StatusMessage` (`LoadingState`, `NotFoundState`), `SectionHeading` (centred heading with a gold star divider), `IslamicStar` (decorative SVG).
+- `motion.js`: `EASE`, `heroContainer` + `fadeUp` variants (use `initial="hidden" animate="show"`), `cardHover` (`transition-all duration-300 hover:-translate-y-1 hover:shadow-xl`), `focusRing`. `classes.js`: `surfaceCard`, `btnPrimary`, `btnOutline`, `chip`, `aiBadge`.
+
+Only page-specific CSS left is `styles/khutbaat.css` (the print stylesheet for the PDF button). Animated active states use `motion.span` with a `layoutId` behind the active pill (see `Navbar`, `CategoryFilter`, the reader's `Pill`). Don't put `whileInView` on every ayah in the reader (long surahs); reveal cards, stats, info cards and timeline nodes instead.
 
 **Reader data flow.** On mount the reader fetches `GET /api/all` once (all surahs, all Arabic ayat grouped by surah, and the bismillah), then fetches `GET /api/sur/{n}/translations` lazily per surah only when English/Urdu is switched on in verse mode, caching results in state. Reader prefs persist in `localStorage` under `mudabbir:v1:prefs`. API responses are positional arrays/tuples (e.g. surah = `[number, arabicName, englishName]`, ayah = `[number, text]`), not objects — the frontend destructures by position, so changing column order in a backend query breaks the UI.
 
@@ -74,6 +100,8 @@ Result: 23 project tables, 36 FK constraints, on both local and cloud (cloud als
 ## Workflow
 
 Work happens via PRs into `main` using `.github/PULL_REQUEST_TEMPLATE.md` (summary, linked issue `Closes #`, screenshots for UI changes, tested on desktop and mobile). Commit messages use conventional prefixes (`feat:`, `chore:`).
+
+PRs must always be merged with `gh pr merge <number> --squash --delete-branch`, so `main` gets one clean commit per PR and the branch is removed. No merge commits or rebase merges.
 
 ## Note
 
