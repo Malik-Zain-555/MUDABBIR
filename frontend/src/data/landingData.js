@@ -5,12 +5,14 @@
 export const QURAN_PATH = "/quran";
 export const SUBJECTS_PATH = "/subjects";
 export const MCC_PATH = "/mcc";
+export const KHUTBAAT_PATH = "/khutbaat";
 
 export const navLinks = [
   { label: "Home", href: "/", type: "link" },
   { label: "Read Quran", href: QURAN_PATH, type: "link" },
   { label: "Subjects", href: SUBJECTS_PATH, type: "link" },
   { label: "Courses", href: MCC_PATH, type: "link" },
+  { label: "Khutbaat", href: KHUTBAAT_PATH, type: "link" },
   { label: "Login", href: "#", type: "soon" },
   { label: "Sign up", href: "#", type: "soon" },
 ];
@@ -48,7 +50,9 @@ export const services = [
     title: "AI Duroos and Khutbat",
     blurb: "Lessons and sermons drafted by AI from the Quran topics you study.",
     arabic: "دروس وخطب",
-    live: false,
+    live: true,
+    href: KHUTBAAT_PATH,
+    cta: "Read duroos and khutbaat",
   },
 ];
 
