@@ -1,0 +1,83 @@
+/* Khutbaat page (#20). Layout and colours are Tailwind classes in the JSX;
+   this file holds the fonts, the banner pattern and the print stylesheet
+   used by the PDF button (window.print()). */
+
+.khutbaat-page {
+  font-family: "Open Sans", sans-serif;
+}
+
+.khutbaat-arabic {
+  font-family: "Amiri Quran", "Amiri", serif;
+  line-height: 2;
+}
+
+.khutbaat-banner {
+  background-color: #0f3d2e;
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.05) 0 2px,
+    transparent 2px 22px
+  );
+}
+
+/* Toast for "Link copied" */
+@keyframes khutbaat-toast-in {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+.khutbaat-toast {
+  animation: khutbaat-toast-in 160ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .khutbaat-toast { animation: none; }
+}
+
+/* ---------------------------------------------------------------------------
+   Print / "Save as PDF": only the dars itself, on plain white paper.
+   --------------------------------------------------------------------------- */
+@media print {
+  @page {
+    margin: 16mm;
+  }
+
+  /* Navbar, footer, buttons, back links and toasts */
+  .khutbaat-page header,
+  .khutbaat-page footer,
+  .khutbaat-no-print {
+    display: none !important;
+  }
+
+  .khutbaat-page {
+    background: #fff !important;
+    color: #000 !important;
+    font-size: 11pt;
+  }
+
+  .khutbaat-banner {
+    background: none !important;
+    color: #000 !important;
+    border-bottom: 2px solid #0f3d2e;
+  }
+  .khutbaat-banner * {
+    color: #000 !important;
+    border-color: #0f3d2e !important;
+    background: none !important;
+  }
+
+  .khutbaat-page section {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+
+  /* Keep the outline's green timeline in the PDF */
+  .khutbaat-timeline,
+  .khutbaat-timeline * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  a {
+    color: #000 !important;
+    text-decoration: none !important;
+  }
+}
