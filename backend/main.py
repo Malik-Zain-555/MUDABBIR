@@ -23,17 +23,32 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-pool = oracledb.create_pool(
-    user=os.getenv("DB_USER"),
-    password=os.getenv("DB_PASSWORD"),
-    dsn=os.getenv("DB_DSN"),
-    config_dir=os.getenv("WALLET_DIR"),
-    wallet_location=os.getenv("WALLET_DIR"),
-    wallet_password=os.getenv("WALLET_PASSWORD"),
-    min=1,
-    max=4,
-    increment=1,
-)
+# Database connection (see backend/.env.example):
+# - WALLET_DIR empty/unset -> local Oracle 26ai Free, plain host:port/service DSN
+#   (default localhost:1521/FREEPDB1)
+# - WALLET_DIR set         -> Oracle Autonomous Database (cloud) through the wallet;
+#   DB_DSN is then a TNS alias from the wallet's tnsnames.ora
+WALLET_DIR = (os.getenv("WALLET_DIR") or "").strip()
+
+pool_params = {
+    "user": os.getenv("DB_USER", "mudabbir"),
+    "password": os.getenv("DB_PASSWORD"),
+    "dsn": os.getenv("DB_DSN") or "localhost:1521/FREEPDB1",
+    "min": 1,
+    "max": 4,
+    "increment": 1,
+}
+if WALLET_DIR:
+    pool_params.update(
+        config_dir=WALLET_DIR,
+        wallet_location=WALLET_DIR,
+        wallet_password=os.getenv("WALLET_PASSWORD"),
+    )
+
+pool = oracledb.create_pool(**pool_params)
+
+
+# --- QURAN ROUTES ---
 
 @app.get("/api/sur")
 def fetch_sur_data():
@@ -126,3 +141,13 @@ def fetch_surah_translations(surahNo: int):
         return {"translations": {n: {"ur": ur, "en": en} for n, ur, en in rows}}
     except oracledb.Error as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+# --- AUTH ROUTES ---
+# Signup, login, Google sign-in and email verification (issues #7, #8).
+# Use the USERS table; keep every auth route in this section.
+
+
+# --- TEAM ROUTES ---
+# Team and supervisor showcase (issues #9 to #13), from 03_team_showcase.sql.
+# Keep every team route in this section.
