@@ -3,10 +3,12 @@
 
 // TODO: confirm the real route of the Quran reader once routing is decided.
 export const QURAN_PATH = "/quran";
+export const SUBJECTS_PATH = "/subjects";
 
 export const navLinks = [
   { label: "Home", href: "/", type: "link" },
   { label: "Read Quran", href: QURAN_PATH, type: "link" },
+  { label: "Subjects", href: SUBJECTS_PATH, type: "link" },
   { label: "Login", href: "#", type: "soon" },
   { label: "Sign up", href: "#", type: "soon" },
 ];
@@ -18,13 +20,17 @@ export const services = [
     blurb: "Read the Quran ayah by ayah, right in your browser.",
     arabic: "القرآن الكريم",
     live: true,
+    href: QURAN_PATH,
+    cta: "Open the Quran reader",
   },
   {
     id: "subject-study",
     title: "Subject-wise Study",
     blurb: "Follow a theme such as patience, justice or family through the Quran.",
     arabic: "الموضوعات",
-    live: false,
+    live: true,
+    href: SUBJECTS_PATH,
+    cta: "Explore subjects",
   },
   {
     id: "mcc",
