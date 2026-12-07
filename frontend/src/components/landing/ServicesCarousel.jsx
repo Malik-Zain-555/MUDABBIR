@@ -48,11 +48,11 @@ export default function ServicesCarousel() {
                 <div className="mt-6">
                   {s.live ? (
                     <a
-                      href={QURAN_PATH}
+                      href={s.href ?? QURAN_PATH}
                       tabIndex={idx === i ? 0 : -1}
                       className="inline-block rounded-lg bg-white px-5 py-2.5 text-sm font-bold text-[#0F3D2E] hover:bg-[#E3EFE8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                     >
-                      Open the Quran reader
+                      {s.cta ?? "Open the Quran reader"}
                     </a>
                   ) : (
                     <ComingSoon />

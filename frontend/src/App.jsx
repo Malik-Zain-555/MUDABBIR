@@ -1,9 +1,18 @@
 import LandingPage from "./pages/LandingPage";
 import QuranReader from "./pages/QuranReader";
+import SubjectsPage from "./pages/SubjectsPage";
+
+// Path -> page. Any other path falls back to the Quran reader.
+// Keep App free of hooks; pages read their own query strings.
+const routes = {
+  "/": LandingPage,
+  "/subjects": SubjectsPage,
+};
 
 function App() {
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
-  return path === "/" ? <LandingPage /> : <QuranReader />;
+  const Page = routes[path] ?? QuranReader;
+  return <Page />;
 }
 
 export default App;
