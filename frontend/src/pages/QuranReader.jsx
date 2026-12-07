@@ -262,7 +262,8 @@ function QuranReader() {
             ) : (
               browsePanel("desk", {
                 compact: true,
-                gridCols: "grid-cols-3 sm:grid-cols-4",
+                gridCols: "grid-cols-3 sm:grid-cols-5",
+                gridHeight: "h-[460px]",
                 className: "max-h-[calc(100vh-6rem)]",
               })
             )}
@@ -271,7 +272,7 @@ function QuranReader() {
 
         {/* Phones and tablets */}
         <ReaderDrawer open={drawerOpen} onClose={closeDrawer}>
-          {browsePanel("drawer", { compact: true, gridCols: "grid-cols-3 sm:grid-cols-4", className: "flex-1" })}
+          {browsePanel("drawer", { compact: true, gridCols: "grid-cols-3 sm:grid-cols-5", className: "flex-1" })}
         </ReaderDrawer>
 
         {/* Ctrl+K / "/" / toolbar title pill */}

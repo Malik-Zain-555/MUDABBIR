@@ -19,7 +19,9 @@ const cardTone = (active) =>
 // Surah | Parah tile picker: 2 tabs, instant search, scrolling tile grid.
 // Used in the desktop sidebar, the mobile drawer and the Ctrl+K modal.
 // `instance` keeps layoutIds unique; `gridCols` sets the columns; `compact`
-// gives small tiles (number, Arabic, short English) for the sidebar/drawer.
+// gives small tiles (number, Arabic, short English) for the sidebar/drawer;
+// `gridHeight` sets the grid's height (fixed in the sidebar so switching
+// tabs never changes the panel height).
 export default function BrowsePanel({
   instance,
   tab,
@@ -30,6 +32,7 @@ export default function BrowsePanel({
   autoFocus,
   gridCols = "grid-cols-2",
   compact = false,
+  gridHeight = "flex-1",
   className = "",
 }) {
   const [query, setQuery] = useState("");
@@ -98,12 +101,12 @@ export default function BrowsePanel({
       </div>
 
       {items.length === 0 ? (
-        <p className="p-2 text-sm text-ink/60">No {tab} found.</p>
+        <p className={`min-h-0 p-2 text-sm text-ink/60 ${gridHeight}`}>No {tab} found.</p>
       ) : (
         <ul
           ref={gridRef}
           aria-label={tab === "surah" ? "Surahs" : "Parahs"}
-          className={`scroll-thin relative -mr-1 grid min-h-0 flex-1 content-start overflow-y-auto pr-1 ${
+          className={`scroll-thin relative -mr-1 grid min-h-0 content-start overflow-y-auto pr-1 ${gridHeight} ${
             compact ? "gap-1.5" : "gap-2"
           } ${gridCols}`}
         >
