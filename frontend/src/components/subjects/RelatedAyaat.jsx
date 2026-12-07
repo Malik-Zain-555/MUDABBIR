@@ -5,6 +5,9 @@ import SectionHeading from "./SectionHeading";
 import RevealOnScroll from "../ui/RevealOnScroll";
 import { surfaceCard } from "../ui/classes";
 
+// Deep link into the Quran reader at one ayah.
+const readerLink = (a) => `${QURAN_PATH}?surah=${a.surahNumber}&ayah=${a.ayatNumber}`;
+
 export default function RelatedAyaat({ ayaat }) {
   return (
     <RevealOnScroll as="section" aria-labelledby="subject-ayaat" className={surfaceCard}>
@@ -25,9 +28,13 @@ export default function RelatedAyaat({ ayaat }) {
             {ayaat.map((a) => (
               <li key={a.ayatId} className="px-4 py-5 transition-colors hover:bg-surface sm:px-6">
                 <div className="mb-2 flex items-center justify-between gap-3">
-                  <span className="rounded-full bg-emerald-deep px-3 py-0.5 text-xs font-bold text-gold-accent">
+                  <a
+                    href={readerLink(a)}
+                    title={subjectsUi.readInReader}
+                    className="rounded-full bg-emerald-deep px-3 py-0.5 text-xs font-bold text-gold-accent transition hover:bg-emerald-rich focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-deep"
+                  >
                     {a.surahNumber}:{a.ayatNumber}
-                  </span>
+                  </a>
                   <span className="text-xs font-semibold text-emerald-rich">{subjectsUi.relevance(a.relevanceScore)}</span>
                 </div>
                 <p lang="ar" dir="rtl" className="text-right font-arabic text-2xl text-ink sm:text-3xl">
@@ -43,7 +50,7 @@ export default function RelatedAyaat({ ayaat }) {
             ))}
           </ol>
           <a
-            href={QURAN_PATH}
+            href={readerLink(ayaat[0])}
             className="group mt-4 inline-flex items-center gap-1 rounded-full text-sm font-bold text-emerald-rich hover:text-emerald-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-deep"
           >
             {subjectsUi.readInReader}
