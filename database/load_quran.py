@@ -17,8 +17,8 @@ Safe to run again: it empties AYAAT and SUR first, then reloads them.
 long as SUBJECT_AYAAT and AYAT_QUESTIONS are empty.)
 
 Where each column comes from:
-    SUR.surahNumber, surahNameEng, surahName, name_meaning, total_ayaat,
-        total_rukuhaat                          <- data/surah.csv
+    SUR.surahNumber, surahNameEng, surahName, nameMeaning, totalAyaat,
+        totalRukuhaat                           <- data/surah.csv
     SUR.revelationPeriod                        <- surah.csv revelation_place
                                                    (Makkah -> MAKKI, Madinah -> MADANI)
     AYAAT.ayatId, surahNumber, ayatNumber, arabicText <- data/ayat.csv
@@ -96,11 +96,11 @@ def check_files(data):
             problems.append(f"ayatId {ayat_id} is not surahNumber * 1000 + ayatNumber")
     for surah_no, *_, rukus, total_ayaat in sur:
         if per_surah.get(surah_no) != total_ayaat:
-            problems.append(f"surah {surah_no}: total_ayaat {total_ayaat} but ayat.csv has {per_surah.get(surah_no)}")
+            problems.append(f"surah {surah_no}: totalAyaat {total_ayaat} but ayat.csv has {per_surah.get(surah_no)}")
     rukus = sum(row[5] for row in sur)
     print(f"  rukus  {rukus:>5} total  (expected {TOTAL_RUKUHAAT})  {'OK' if rukus == TOTAL_RUKUHAAT else 'WRONG'}")
     if rukus != TOTAL_RUKUHAAT:
-        problems.append("total_rukuhaat sum")
+        problems.append("totalRukuhaat sum")
     missing_ur = sum(1 for row in ayaat if row[5] is None)
     missing_en = sum(1 for row in ayaat if row[6] is None)
     print(f"  missing translations: Urdu {missing_ur}, English {missing_en}  {'OK' if not missing_ur + missing_en else 'WRONG'}")
@@ -111,20 +111,20 @@ def check_files(data):
         sys.exit("CSV check failed - stopping:\n  " + "\n  ".join(problems[:20]))
 
 
-def main():
+def read_and_check():
+    """Read the CSVs and stop on bad data. Shared with load_quran_cloud.py."""
     data = load_files()
     print("Checking CSV files...")
     check_files(data)
-    if "--check" in sys.argv:
-        print("Files look good. (No database was touched.)")
-        return
+    return data
 
+
+def load_into(conn, data):
+    """Empty and refill SUR and AYAAT on an open connection, then print the
+    counts. Shared with load_quran_cloud.py, so both write the same columns."""
     import oracledb
 
-    password = os.getenv("DB_PASSWORD") or getpass.getpass(f"Password for {DB_USER}@{DB_DSN}: ")
-    conn = oracledb.connect(user=DB_USER, password=password, dsn=DB_DSN)
     cur = conn.cursor()
-    print(f"Connected to Oracle as {DB_USER} ({DB_DSN}).")
 
     # Empty the tables (child first) so the script can be re-run
     cur.execute("DELETE FROM ayaat")
@@ -134,8 +134,8 @@ def main():
 
     cur.setinputsizes(num, 60, 60, 100, 10, num, num)
     cur.executemany(
-        "INSERT INTO sur (surahNumber, surahName, surahNameEng, name_meaning, "
-        "revelationPeriod, total_rukuhaat, total_ayaat) "
+        "INSERT INTO sur (surahNumber, surahName, surahNameEng, nameMeaning, "
+        "revelationPeriod, totalRukuhaat, totalAyaat) "
         "VALUES (:1, :2, :3, :4, :5, :6, :7)",
         data["sur"],
     )
@@ -151,16 +151,37 @@ def main():
     conn.commit()
 
     print("Loaded. Counts in the database:")
+    ok = True
     for table in ("sur", "ayaat"):
         cur.execute(f"SELECT COUNT(*) FROM {table}")
         n = cur.fetchone()[0]
+        ok &= n == EXPECTED[table]
         print(f"  {table:6} {n:>5}  {'OK' if n == EXPECTED[table] else 'WRONG'}")
     cur.execute("SELECT COUNT(translation), COUNT(translationEng) FROM ayaat")
     ur, en = cur.fetchone()
-    cur.execute("SELECT SUM(total_rukuhaat) FROM sur")
+    cur.execute("SELECT SUM(totalRukuhaat) FROM sur")
     rukus = cur.fetchone()[0]
-    print(f"  translations: Urdu {ur}, English {en}; rukus {rukus}")
-    conn.close()
+    ok &= ur == en == EXPECTED["ayaat"] and rukus == TOTAL_RUKUHAAT
+    print(f"  translations: Urdu {ur}, English {en}; rukus {rukus}  {'OK' if ok else 'WRONG'}")
+    return ok
+
+
+def main():
+    data = read_and_check()
+    if "--check" in sys.argv:
+        print("Files look good. (No database was touched.)")
+        return
+
+    import oracledb
+
+    password = os.getenv("DB_PASSWORD") or getpass.getpass(f"Password for {DB_USER}@{DB_DSN}: ")
+    conn = oracledb.connect(user=DB_USER, password=password, dsn=DB_DSN)
+    print(f"Connected to Oracle as {DB_USER} ({DB_DSN}).")
+    try:
+        if not load_into(conn, data):
+            sys.exit("Counts in the database are wrong.")
+    finally:
+        conn.close()
 
 
 if __name__ == "__main__":

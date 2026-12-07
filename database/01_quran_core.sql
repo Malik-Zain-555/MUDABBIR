@@ -29,10 +29,10 @@ CREATE TABLE sur (
     surahNumber       NUMBER(3)            NOT NULL,
     surahName         VARCHAR2(60 CHAR)    NOT NULL,   -- Arabic name
     surahNameEng      VARCHAR2(60 CHAR)    NOT NULL,
-    name_meaning      VARCHAR2(100 CHAR),
+    nameMeaning       VARCHAR2(100 CHAR),
     revelationPeriod  VARCHAR2(10 CHAR)    NOT NULL,
-    total_rukuhaat    NUMBER(3)            NOT NULL,
-    total_ayaat       NUMBER(3)            NOT NULL,
+    totalRukuhaat     NUMBER(3)            NOT NULL,
+    totalAyaat        NUMBER(3)            NOT NULL,
     surahIntro        VARCHAR2(500 CHAR),
     surahIntroEng     VARCHAR2(500 CHAR),
     surahSummary      VARCHAR2(500 CHAR),
@@ -40,8 +40,8 @@ CREATE TABLE sur (
     CONSTRAINT pk_sur              PRIMARY KEY (surahNumber),
     CONSTRAINT ck_sur_number       CHECK (surahNumber BETWEEN 1 AND 114),
     CONSTRAINT ck_sur_period       CHECK (revelationPeriod IN ('MAKKI', 'MADANI')),
-    CONSTRAINT ck_sur_rukuhaat     CHECK (total_rukuhaat BETWEEN 1 AND 40),
-    CONSTRAINT ck_sur_total_ayaat  CHECK (total_ayaat BETWEEN 3 AND 286)
+    CONSTRAINT ck_sur_rukuhaat     CHECK (totalRukuhaat BETWEEN 1 AND 40),
+    CONSTRAINT ck_sur_total_ayaat  CHECK (totalAyaat BETWEEN 3 AND 286)
 );
 
 
