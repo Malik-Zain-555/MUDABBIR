@@ -1,38 +1,41 @@
+import { ArrowRight, BookOpen } from "lucide-react";
 import { QURAN_PATH } from "../../data/landingData";
 import { subjectsUi } from "../../data/subjectsData";
 import SectionHeading from "./SectionHeading";
+import RevealOnScroll from "../ui/RevealOnScroll";
+import { surfaceCard } from "../ui/classes";
 
 export default function RelatedAyaat({ ayaat }) {
   return (
-    <section aria-labelledby="subject-ayaat" className="rounded-2xl bg-white p-6 shadow-sm sm:p-8">
-      <SectionHeading id="subject-ayaat" title={subjectsUi.ayaatTitle} />
+    <RevealOnScroll as="section" aria-labelledby="subject-ayaat" className={surfaceCard}>
+      <SectionHeading id="subject-ayaat" icon={BookOpen} title={subjectsUi.ayaatTitle} />
 
       {ayaat.length === 0 ? (
-        <p className="text-[#1B2A23]/70">{subjectsUi.ayaatEmpty}</p>
+        <p className="text-ink/70">{subjectsUi.ayaatEmpty}</p>
       ) : (
         <>
-          <p className="mb-3 text-sm text-[#1B2A23]/70">
+          <p className="mb-3 text-sm text-ink/70">
             {subjectsUi.ayaatHint} {subjectsUi.ayaatCount(ayaat.length)}.
           </p>
           <ol
             tabIndex={0}
             aria-label={subjectsUi.ayaatTitle}
-            className="subjects-ayaat-frame divide-y divide-[#0F3D2E]/10 rounded-xl border border-[#0F3D2E]/15 bg-[#F5F5F5] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0F3D2E]"
+            className="scroll-thin max-h-[26rem] divide-y divide-emerald-deep/10 overflow-y-auto rounded-2xl border border-emerald-deep/10 bg-alabaster focus-visible:outline-2 focus-visible:outline-emerald-deep sm:max-h-[32rem]"
           >
             {ayaat.map((a) => (
-              <li key={a.ayatId} className="px-4 py-5 sm:px-6">
+              <li key={a.ayatId} className="px-4 py-5 transition-colors hover:bg-surface sm:px-6">
                 <div className="mb-2 flex items-center justify-between gap-3">
-                  <span className="rounded-full bg-[#0F3D2E] px-3 py-0.5 text-xs font-bold text-white">
+                  <span className="rounded-full bg-emerald-deep px-3 py-0.5 text-xs font-bold text-gold-accent">
                     {a.surahNumber}:{a.ayatNumber}
                   </span>
-                  <span className="text-xs font-semibold text-[#17513E]">{subjectsUi.relevance(a.relevanceScore)}</span>
+                  <span className="text-xs font-semibold text-emerald-rich">{subjectsUi.relevance(a.relevanceScore)}</span>
                 </div>
-                <p lang="ar" dir="rtl" className="subjects-arabic text-right text-2xl text-[#1B2A23] sm:text-3xl">
+                <p lang="ar" dir="rtl" className="text-right font-arabic text-2xl text-ink sm:text-3xl">
                   {a.arabicText}
                 </p>
-                {a.translationEng && <p className="mt-3 text-sm leading-6 text-[#1B2A23]/85">{a.translationEng}</p>}
+                {a.translationEng && <p className="mt-3 text-sm leading-6 text-ink/80">{a.translationEng}</p>}
                 {a.translation && (
-                  <p lang="ur" dir="rtl" className="subjects-urdu mt-2 text-right text-base text-[#1B2A23]/85">
+                  <p lang="ur" dir="rtl" className="mt-2 text-right font-urdu text-base text-ink/80">
                     {a.translation}
                   </p>
                 )}
@@ -41,12 +44,13 @@ export default function RelatedAyaat({ ayaat }) {
           </ol>
           <a
             href={QURAN_PATH}
-            className="mt-4 inline-block rounded text-sm font-semibold text-[#17513E] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0F3D2E]"
+            className="group mt-4 inline-flex items-center gap-1 rounded-full text-sm font-bold text-emerald-rich hover:text-emerald-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-deep"
           >
-            {subjectsUi.readInReader} →
+            {subjectsUi.readInReader}
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
           </a>
         </>
       )}
-    </section>
+    </RevealOnScroll>
   );
 }

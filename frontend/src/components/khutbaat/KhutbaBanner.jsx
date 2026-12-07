@@ -1,32 +1,35 @@
+import { Sparkles } from "lucide-react";
 import { khutbaatUi } from "../../data/khutbaatData";
+import PageHero from "../ui/PageHero";
 
 export default function KhutbaBanner({ khutba, subject }) {
   return (
-    <section className="khutbaat-banner text-white">
-      <div className="mx-auto max-w-4xl px-4 pb-10 pt-6 sm:pb-12">
+    <PageHero
+      center
+      width="max-w-4xl"
+      className="khutbaat-banner"
+      backClassName="khutbaat-no-print"
+      backHref="/khutbaat"
+      backLabel={khutbaatUi.backToList}
+      eyebrow={khutbaatUi.bannerLabel}
+      title={khutba.title}
+    >
+      <span className="inline-flex items-center gap-1 rounded-full bg-gold-accent px-3 py-1 text-xs font-extrabold text-emerald-deep">
+        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+        AI-generated · scholar approved
+      </span>
+      {subject && (
         <a
-          href="/khutbaat"
-          className="khutbaat-no-print inline-block rounded text-sm font-semibold text-white/80 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+          href={`/subjects?subjectId=${subject.subjectId}`}
+          aria-label={`${khutbaatUi.subjectChipLabel}: ${subject.subjectNameEng}`}
+          className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1 text-sm font-semibold backdrop-blur-sm transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
-          ← {khutbaatUi.backToList}
+          <span lang="ar" dir="rtl" className="font-arabic text-base text-gold-accent">
+            {subject.subjectName}
+          </span>
+          <span>{subject.subjectNameEng}</span>
         </a>
-        <div className="mt-6 rounded-2xl border-2 border-white/25 px-6 py-8 text-center sm:py-10">
-          <p className="text-xs font-bold uppercase tracking-widest text-white/70">{khutbaatUi.bannerLabel}</p>
-          <h1 className="mt-2 text-3xl font-bold leading-tight sm:text-4xl">{khutba.title}</h1>
-          {subject && (
-            <a
-              href={`/subjects?subjectId=${subject.subjectId}`}
-              aria-label={`${khutbaatUi.subjectChipLabel}: ${subject.subjectNameEng}`}
-              className="mt-5 inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-sm font-semibold hover:bg-white/25 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-            >
-              <span lang="ar" dir="rtl" className="khutbaat-arabic text-base">
-                {subject.subjectName}
-              </span>
-              <span>{subject.subjectNameEng}</span>
-            </a>
-          )}
-        </div>
-      </div>
-    </section>
+      )}
+    </PageHero>
   );
 }
