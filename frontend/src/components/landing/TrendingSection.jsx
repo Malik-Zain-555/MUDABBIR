@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { trendingTopics, trendingMccs } from "../../data/landingData";
-import ComingSoon from "./ComingSoon";
 
 const PER_PAGE = 4;
 
@@ -34,7 +33,7 @@ function EmptyTrendingBox() {
 
 
 export default function TrendingSection() {
-  const [page, setPage] = useState(0);
+  const [, setPage] = useState(0);
   const pages = Math.ceil(Math.max(trendingTopics.length, trendingMccs.length) / PER_PAGE);
   const go = (d) => setPage((p) => (p + d + pages) % pages);
 
