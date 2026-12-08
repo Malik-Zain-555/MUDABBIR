@@ -111,3 +111,21 @@ export function surahInfo(tuple, ayatBySurah) {
 }
 
 export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+// Quran data is static JSON in public/quran/ (made by
+// backend/export_quran_static.py), served by the frontend host, so the reader
+// never waits for the backend. Responses are also kept in Cache Storage, so
+// repeat visits read from disk. Bump QURAN_CACHE if the files ever change.
+const QURAN_CACHE = "mudabbir-quran-v1";
+
+export async function fetchQuranJson(path) {
+  const url = `/quran/${path}`;
+  const cache = "caches" in window ? await caches.open(QURAN_CACHE).catch(() => null) : null;
+  const hit = await cache?.match(url);
+  if (hit) return hit.json();
+
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  cache?.put(url, res.clone()).catch(() => {});
+  return res.json();
+}
