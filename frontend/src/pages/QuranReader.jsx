@@ -12,10 +12,9 @@ import VerseCard from "../components/reader/VerseCard";
 import MushafFlow from "../components/reader/MushafFlow";
 import Toast from "../components/reader/Toast";
 import { Bismillah, ContinuedLabel, ParahBanner, SurahBanner, SurahDivider } from "../components/reader/ReaderBanners";
-import { loadPrefs, parseLocation, savePrefs, surahInfo, writeLocation } from "../components/reader/readerUtils";
+import { fetchQuranJson, loadPrefs, parseLocation, savePrefs, surahInfo, writeLocation } from "../components/reader/readerUtils";
 import { JUZ_NAMES, juzRange, juzSurahSegments } from "../data/quranMeta";
 
-const API = import.meta.env.VITE_API_URL;
 const INITIAL = parseLocation(window.location.search);
 
 function QuranReader() {
@@ -40,13 +39,9 @@ function QuranReader() {
   const { mode, tr, arSize, trSize, mushafInline, sidebar, sidebarTab } = prefs;
   const setPref = useCallback((key, value) => setPrefs((p) => ({ ...p, [key]: value })), []);
 
-  // 1. Load surah list, all Arabic ayat and the Bismillah once
+  // 1. Load surah list, all Arabic ayat and the Bismillah once (static file, see fetchQuranJson)
   useEffect(() => {
-    fetch(`${API}/api/all`)
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
+    fetchQuranJson("all.json")
       .then((data) => {
         setSurahs(data.surahs);
         setAllAyats(data.ayats);
@@ -83,11 +78,7 @@ function QuranReader() {
     for (const id of neededSurahs) {
       if (trCache[id] || inFlight.current.has(id)) continue;
       inFlight.current.add(id);
-      fetch(`${API}/api/sur/${id}/translations`)
-        .then((res) => {
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          return res.json();
-        })
+      fetchQuranJson(`tr/${id}.json`)
         .then((data) => {
           setTrCache((c) => ({ ...c, [id]: data.translations || {} }));
           setTrError(false);
