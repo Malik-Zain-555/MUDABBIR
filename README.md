@@ -37,6 +37,8 @@ API responses are often **positional arrays** (a surah is `[number, arabicName, 
 
 You need **Oracle AI Database 26ai Free** + SQL Developer, **Python** with [uv](https://docs.astral.sh/uv/) (backend: Python 3.15, see `backend/.python-version`), and **Node.js** (LTS) with npm.
 
+Setting up a new laptop as a team member? Follow the full checklist in [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
 ### 1. Database (once)
 
 Follow [`database/README.md`](database/README.md). In short:
@@ -76,6 +78,8 @@ If you only work on frontend UI, you can skip steps 1 and 2 and use mock data fr
 ---
 
 ## Team workflow
+
+Full setup and PR rules for contributors: [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 1. **Pick an issue** assigned to you. It lists the exact files to create or edit, and the milestone tells you the sprint.
 2. **Branch from the latest `main`** and name it `<issue-number>-short-name` (for example `9-team-page-scaffold`). **Never push to `main`**, because it deploys to Render.

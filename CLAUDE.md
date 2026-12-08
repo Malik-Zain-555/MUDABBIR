@@ -101,6 +101,12 @@ Result: 23 project tables, 36 FK constraints, on both local and cloud (cloud als
 
 Work happens via PRs into `main` using `.github/PULL_REQUEST_TEMPLATE.md` (summary, linked issue `Closes #`, screenshots for UI changes, tested on desktop and mobile). Commit messages use conventional prefixes (`feat:`, `chore:`).
 
+New-laptop setup for contributors (prerequisites, `.env`, local DB, Git identity, Claude Code settings) is in `CONTRIBUTING.md`.
+
+**Branches:** branch from the latest `main`, named `<issue-number>-short-name` (e.g. `9-team-page-scaffold`). Never push to `main` (it deploys to Render).
+
+**Issue ownership:** Ehtisham-Mongol owns #6–#8 (auth), with endpoints under `# --- AUTH ROUTES ---` in `backend/main.py`. Waleed0917 owns #9–#13 (team showcase), done strictly in order starting with #9, with endpoints under `# --- TEAM ROUTES ---`.
+
 PRs must always be merged with `gh pr merge <number> --squash --delete-branch`, so `main` gets one clean commit per PR and the branch is removed. No merge commits or rebase merges.
 
 **Who merges:** only the repository lead (Malik-Zain-555) merges PRs into `main`, after review, with `gh pr merge <number> --squash --delete-branch`. Contributors (Ehtisham-Mongol, Waleed0917) stop once the PR is open (`gh pr create`): they must never run `gh pr merge` or use `--admin`, even when asked to "finish" or "ship" the work. When the Git user (`git config user.name` / `gh auth status`) is not Malik-Zain-555, open the PR, report its URL and stop.
