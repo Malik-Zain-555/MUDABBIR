@@ -1,11 +1,24 @@
 import os
+import re
+import secrets
+import smtplib
 from collections import defaultdict
 from contextlib import asynccontextmanager
+from datetime import datetime, timedelta, timezone
+from email.message import EmailMessage
 from functools import lru_cache
+from typing import Literal
 
+import jwt
 import oracledb
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Response
+from google.auth.exceptions import GoogleAuthError
+from google.auth.transport import requests as google_requests
+from google.oauth2 import id_token as google_id_token
+from pwdlib import PasswordHash
+from pwdlib.exceptions import UnknownHashError
+from pydantic import BaseModel, field_validator
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 
@@ -178,6 +191,295 @@ def fetch_surah_translations(surahNo: int, response: Response):
 # --- AUTH ROUTES ---
 # Signup, login, Google sign-in and email verification (issues #7, #8).
 # Use the USERS table; keep every auth route in this section.
+# Passwords and verification codes are stored as argon2 hashes only and are
+# never logged. Tokens are HS256 JWTs signed with JWT_SECRET (7 days, sub = userId).
+
+password_hash = PasswordHash.recommended()  # argon2id
+# Verified against when the email is unknown, so both failures take as long.
+DUMMY_HASH = password_hash.hash(secrets.token_urlsafe(16))
+
+TOKEN_DAYS = 7
+CODE_MINUTES = 15
+EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")  # same rule as the frontend
+INVALID_LOGIN = "Invalid email or password"
+
+# Columns sent to the frontend as `user`, in this order.
+USER_COLUMNS = "userId, userName, email, role, prefferedLanguage"
+
+
+def check_email(v: str) -> str:
+    v = v.strip().lower()
+    if not EMAIL_RE.match(v) or len(v) > 150:
+        raise ValueError("Please enter a valid email address.")
+    return v
+
+
+class SignupIn(BaseModel):
+    userName: str
+    email: str
+    password: str
+    prefferedLanguage: Literal["URDU", "ENGLISH"] = "URDU"
+
+    @field_validator("userName")
+    @classmethod
+    def _name(cls, v: str) -> str:
+        v = v.strip()
+        if not v or len(v) > 100:
+            raise ValueError("Please enter your full name (up to 100 characters).")
+        return v
+
+    @field_validator("email")
+    @classmethod
+    def _email(cls, v: str) -> str:
+        return check_email(v)
+
+    @field_validator("password")
+    @classmethod
+    def _password(cls, v: str) -> str:
+        if len(v) < 8 or not re.search(r"[A-Za-z]", v) or not re.search(r"\d", v):
+            raise ValueError("Use at least 8 characters with a letter and a number.")
+        return v
+
+
+class LoginIn(BaseModel):
+    email: str
+    password: str
+
+    @field_validator("email")
+    @classmethod
+    def _email(cls, v: str) -> str:
+        return v.strip().lower()
+
+
+class GoogleIn(BaseModel):
+    credential: str
+
+
+def user_body(row) -> dict:
+    user_id, user_name, email, role, language = row[:5]
+    return {"userId": user_id, "userName": user_name, "email": email, "role": role, "prefferedLanguage": language}
+
+
+def jwt_secret() -> str:
+    secret = os.getenv("JWT_SECRET")
+    if not secret:
+        raise HTTPException(status_code=500, detail="JWT_SECRET is not set on the server.")
+    return secret
+
+
+def make_token(user_id: int) -> str:
+    now = datetime.now(timezone.utc)
+    claims = {"sub": str(user_id), "iat": now, "exp": now + timedelta(days=TOKEN_DAYS)}
+    return jwt.encode(claims, jwt_secret(), algorithm="HS256")
+
+
+def login_body(row) -> dict:
+    user = user_body(row)
+    return {"token": make_token(user["userId"]), "user": user}
+
+
+def check_status(status: str):
+    """Login is only for ACTIVE accounts."""
+    if status == "PENDING":
+        raise HTTPException(status_code=403, detail="EMAIL_NOT_VERIFIED")
+    if status == "BLOCKED":
+        raise HTTPException(status_code=403, detail="This account has been blocked. Please contact support.")
+    if status == "REJECTED":
+        raise HTTPException(status_code=403, detail="This account was not approved. Please contact support.")
+
+
+def issue_code(cursor, user_id: int) -> str:
+    """Create or replace the user's 6-digit code (one row per user)."""
+    code = f"{secrets.randbelow(1_000_000):06d}"
+    cursor.execute(
+        "MERGE INTO email_verification v "
+        "USING (SELECT :userId AS userId FROM dual) s ON (v.userId = s.userId) "
+        "WHEN MATCHED THEN UPDATE SET v.codeHash = :codeHash, "
+        f"  v.expiresAt = SYSTIMESTAMP + INTERVAL '{CODE_MINUTES}' MINUTE, "
+        "  v.attempts = 0, v.lastSentAt = SYSTIMESTAMP "
+        "WHEN NOT MATCHED THEN INSERT (userId, codeHash, expiresAt, attempts, lastSentAt) "
+        f"  VALUES (s.userId, :codeHash, SYSTIMESTAMP + INTERVAL '{CODE_MINUTES}' MINUTE, 0, SYSTIMESTAMP)",
+        userId=user_id,
+        codeHash=password_hash.hash(code),
+    )
+    return code
+
+
+def send_code(email: str, user_name: str, code: str):
+    """Email the code; without SMTP_HOST, print it to the console (local dev)."""
+    host = os.getenv("SMTP_HOST")
+    if not host:
+        print(f"[auth] Verification code for {email}: {code}")
+        return
+    msg = EmailMessage()
+    msg["Subject"] = f"Your Mudabbir verification code: {code}"
+    msg["From"] = os.getenv("SMTP_FROM") or os.getenv("SMTP_USER")
+    msg["To"] = email
+    msg.set_content(
+        f"Assalamu alaikum {user_name},\n\n"
+        f"Your Mudabbir verification code is {code}.\n"
+        f"It expires in {CODE_MINUTES} minutes.\n\n"
+        "If you did not sign up, you can ignore this email."
+    )
+    try:
+        with smtplib.SMTP(host, int(os.getenv("SMTP_PORT") or 587), timeout=15) as smtp:
+            smtp.starttls()
+            if os.getenv("SMTP_USER"):
+                smtp.login(os.getenv("SMTP_USER"), os.getenv("SMTP_PASSWORD") or "")
+            smtp.send_message(msg)
+    except (OSError, smtplib.SMTPException) as e:
+        # The user can ask for a new code (issue #8); don't fail the signup.
+        print(f"[auth] Could not email the verification code to {email}: {e}")
+
+
+def verify_password(password: str, hashed: str | None) -> bool:
+    try:
+        return password_hash.verify(password, hashed or DUMMY_HASH)
+    except UnknownHashError:
+        return False
+
+
+@app.post("/api/auth/signup", status_code=201)
+def auth_signup(body: SignupIn, background: BackgroundTasks):
+    try:
+        with pool.acquire() as connection, connection.cursor() as cursor:
+            new_id = cursor.var(int)
+            cursor.execute(
+                "INSERT INTO users (userName, email, password, prefferedLanguage, role, accountStatus, authProvider) "
+                "VALUES (:userName, :email, :password, :lang, 'LEARNER', 'PENDING', 'LOCAL') "
+                "RETURNING userId INTO :newId",
+                userName=body.userName,
+                email=body.email,
+                password=password_hash.hash(body.password),
+                lang=body.prefferedLanguage,
+                newId=new_id,
+            )
+            user_id = new_id.getvalue()[0]
+            code = issue_code(cursor, user_id)
+            connection.commit()
+    except oracledb.IntegrityError as e:
+        if e.args[0].code == 1:  # ORA-00001: unique constraint (email)
+            raise HTTPException(status_code=409, detail="An account with this email already exists. Please log in.")
+        raise HTTPException(status_code=500, detail="Could not create the account.")
+    except oracledb.Error:
+        raise HTTPException(status_code=500, detail="Could not create the account.")
+
+    background.add_task(send_code, body.email, body.userName, code)
+    return {"email": body.email, "accountStatus": "PENDING"}
+
+
+@app.post("/api/auth/login")
+def auth_login(body: LoginIn):
+    try:
+        with pool.acquire() as connection, connection.cursor() as cursor:
+            cursor.execute(
+                f"SELECT {USER_COLUMNS}, password, accountStatus FROM users WHERE email = :email",
+                email=body.email,
+            )
+            row = cursor.fetchone()
+    except oracledb.Error:
+        raise HTTPException(status_code=500, detail="Could not log in. Please try again.")
+
+    # Same answer (and about the same time) for an unknown email and a wrong password.
+    password_ok = verify_password(body.password, row[5] if row else None)
+    if not row or not password_ok:
+        raise HTTPException(status_code=401, detail=INVALID_LOGIN)
+    check_status(row[6])
+    return login_body(row)
+
+
+@app.post("/api/auth/google")
+def auth_google(body: GoogleIn):
+    client_id = os.getenv("GOOGLE_CLIENT_ID")
+    if not client_id:
+        raise HTTPException(status_code=503, detail="Google sign-in isn't configured on the server.")
+    try:
+        # A few seconds of leeway: a PC clock slightly behind Google's otherwise
+        # rejects fresh tokens as "used too early".
+        claims = google_id_token.verify_oauth2_token(
+            body.credential, google_requests.Request(), audience=client_id, clock_skew_in_seconds=10
+        )
+    except ValueError as e:  # bad, expired or wrong-audience token (incl. MalformedError)
+        print(f"[auth] Google ID token rejected: {e}")
+        raise HTTPException(status_code=401, detail="Google sign-in failed. Please try again.")
+    except GoogleAuthError as e:  # e.g. couldn't download Google's certificates
+        print(f"[auth] Could not reach Google to verify the sign-in: {e}")
+        raise HTTPException(status_code=503, detail="Couldn't reach Google. Please try again.")
+    if not claims.get("email_verified") or not claims.get("email"):
+        raise HTTPException(status_code=401, detail="Your Google account's email is not verified.")
+
+    sub = claims["sub"]
+    email = claims["email"].strip().lower()
+    select = f"SELECT {USER_COLUMNS}, accountStatus FROM users WHERE "
+    try:
+        with pool.acquire() as connection, connection.cursor() as cursor:
+            cursor.execute(select + "googleSub = :sub", sub=sub)
+            row = cursor.fetchone()
+            if not row:
+                cursor.execute(select + "email = :email", email=email)
+                row = cursor.fetchone()
+                if row:
+                    # Link Google to the existing account. Google has verified the
+                    # email, so a PENDING account no longer needs its code.
+                    cursor.execute(
+                        "UPDATE users SET googleSub = :sub, "
+                        "accountStatus = CASE WHEN accountStatus = 'PENDING' THEN 'ACTIVE' ELSE accountStatus END "
+                        "WHERE userId = :userId",
+                        sub=sub,
+                        userId=row[0],
+                    )
+                    if row[5] == "PENDING":
+                        cursor.execute("DELETE FROM email_verification WHERE userId = :userId", userId=row[0])
+                        row = (*row[:5], "ACTIVE")
+                else:
+                    name = (claims.get("name") or email.split("@")[0]).strip()[:100]
+                    new_id = cursor.var(int)
+                    cursor.execute(
+                        "INSERT INTO users (userName, email, password, photoURL, role, accountStatus, authProvider, googleSub) "
+                        "VALUES (:userName, :email, :password, :photo, 'LEARNER', 'ACTIVE', 'GOOGLE', :sub) "
+                        "RETURNING userId INTO :newId",
+                        userName=name,
+                        email=email,
+                        password=password_hash.hash(secrets.token_urlsafe(32)),
+                        photo=(claims.get("picture") or "")[:500] or None,
+                        sub=sub,
+                        newId=new_id,
+                    )
+                    row = (new_id.getvalue()[0], name, email, "LEARNER", "URDU", "ACTIVE")
+            connection.commit()
+    except oracledb.Error:
+        raise HTTPException(status_code=500, detail="Google sign-in failed. Please try again.")
+
+    check_status(row[5])
+    return login_body(row)
+
+
+@app.get("/api/auth/me")
+def auth_me(authorization: str | None = Header(default=None)):
+    unauthorized = HTTPException(
+        status_code=401, detail="Not logged in", headers={"WWW-Authenticate": "Bearer"}
+    )
+    scheme, _, token = (authorization or "").partition(" ")
+    if scheme.lower() != "bearer" or not token:
+        raise unauthorized
+    try:
+        claims = jwt.decode(token, jwt_secret(), algorithms=["HS256"], options={"require": ["exp", "sub"]})
+        user_id = int(claims["sub"])
+    except (jwt.InvalidTokenError, ValueError):
+        raise unauthorized
+
+    try:
+        with pool.acquire() as connection, connection.cursor() as cursor:
+            cursor.execute(
+                f"SELECT {USER_COLUMNS}, accountStatus FROM users WHERE userId = :userId",
+                userId=user_id,
+            )
+            row = cursor.fetchone()
+    except oracledb.Error:
+        raise HTTPException(status_code=500, detail="Could not load the account.")
+    if not row or row[5] != "ACTIVE":
+        raise unauthorized
+    return user_body(row)
 
 
 # --- TEAM ROUTES ---

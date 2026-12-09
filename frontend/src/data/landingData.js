@@ -13,8 +13,8 @@ export const navLinks = [
   { label: "Subjects", href: SUBJECTS_PATH, type: "link" },
   { label: "Courses", href: MCC_PATH, type: "link" },
   { label: "Khutbaat", href: KHUTBAAT_PATH, type: "link" },
-  { label: "Login", href: "#", type: "soon" },
-  { label: "Sign up", href: "#", type: "soon" },
+  { label: "Login", href: "/login", type: "auth", mode: "login" },
+  { label: "Sign up", href: "/signup", type: "auth", mode: "signup" },
 ];
 
 export const services = [
