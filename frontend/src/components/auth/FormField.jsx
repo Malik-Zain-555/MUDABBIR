@@ -17,7 +17,7 @@ const FormField = forwardRef(function FormField(
   const hintId = `${id}-hint`;
   const describedBy = [error && errorId, hint && !error && hintId].filter(Boolean).join(" ") || undefined;
 
-  const fieldClass = `w-full rounded-xl border bg-surface px-4 py-2.5 text-sm text-ink placeholder:text-ink/40 transition-colors focus:outline-none focus:ring-2 read-only:cursor-default read-only:bg-sage-tint/50 read-only:text-ink/60 ${
+  const fieldClass = `w-full rounded-xl border bg-surface px-4 py-2.5 text-sm text-ink placeholder:text-ink/40 transition-colors focus:outline-none focus:ring-2 [&[readonly]]:cursor-default [&[readonly]]:bg-sage-tint/50 [&[readonly]]:text-ink/60 ${
     error
       ? "border-red-500 focus:border-red-500 focus:ring-red-500/25"
       : "border-emerald-deep/15 hover:border-emerald-deep/30 focus:border-emerald-deep focus:ring-emerald-deep/15"
