@@ -1,13 +1,14 @@
 import hashlib
+import json
 import os
 import re
 import time
+import urllib.error
+import urllib.request
 import secrets
-import smtplib
 from collections import defaultdict
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
-from email.message import EmailMessage
 from functools import lru_cache
 from typing import Literal
 
@@ -81,6 +82,59 @@ if WALLET_DIR:
     )
 
 pool = oracledb.create_pool(**pool_params)
+
+
+# --- EMAIL ---
+# One helper for every email the app sends (auth today, MCC/khutbaat later):
+# call send_email(to, subject, text[, html]). It uses Brevo's HTTPS API, which
+# also works on Render (its free plan can block mail-server ports). Without
+# BREVO_API_KEY nothing is sent and callers print codes/links to the console.
+# To change provider later, change only this section.
+BREVO_URL = "https://api.brevo.com/v3/smtp/email"
+
+
+def email_configured() -> bool:
+    return bool((os.getenv("BREVO_API_KEY") or "").strip() and (os.getenv("EMAIL_FROM") or "").strip())
+
+
+def send_email(to: str, subject: str, text: str, html: str | None = None) -> bool:
+    """Send an email through Brevo. Never raises: returns False (and logs
+    why) on failure. Call it from BackgroundTasks so requests stay fast."""
+    if not email_configured():
+        print(f"[email] BREVO_API_KEY / EMAIL_FROM not set, not sent to {to}: {subject}")
+        return False
+    payload = {
+        "sender": {
+            "email": os.getenv("EMAIL_FROM").strip(),
+            "name": (os.getenv("EMAIL_FROM_NAME") or "Mudabbir").strip(),
+        },
+        "to": [{"email": to}],
+        "subject": subject,
+        "textContent": text,
+    }
+    if html:
+        payload["htmlContent"] = html
+    request = urllib.request.Request(
+        BREVO_URL,
+        data=json.dumps(payload).encode(),
+        headers={
+            "api-key": os.getenv("BREVO_API_KEY").strip(),
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=15):
+            pass
+    except urllib.error.HTTPError as e:  # Brevo explains the problem in the body
+        print(f"[email] Brevo refused the email to {to} ({e.code}): {e.read().decode(errors='replace')[:300]}")
+        return False
+    except OSError as e:  # network problem or timeout
+        print(f"[email] Could not reach Brevo for {to}: {e}")
+        return False
+    print(f"[email] Sent via Brevo to {to}: {subject.split(':')[0]}")
+    return True
 
 
 # --- QURAN ROUTES ---
@@ -307,45 +361,10 @@ def issue_code(cursor, user_id: int) -> str:
     return code
 
 
-def smtp_configured() -> bool:
-    """SMTP_HOST, plus a password whenever SMTP_USER is set (Gmail needs both)."""
-    host = (os.getenv("SMTP_HOST") or "").strip()
-    user = (os.getenv("SMTP_USER") or "").strip()
-    return bool(host and user and (os.getenv("SMTP_PASSWORD") or "").strip())
-
-
-def send_email(to: str, subject: str, text: str) -> bool:
-    """Send a plain-text email through SMTP_* (see .env.example).
-    Port 465 uses SSL, any other port STARTTLS. Returns False on failure."""
-    host = os.getenv("SMTP_HOST", "").strip()
-    port = int(os.getenv("SMTP_PORT") or 587)
-    user = (os.getenv("SMTP_USER") or "").strip()
-    msg = EmailMessage()
-    msg["Subject"] = subject
-    msg["From"] = (os.getenv("SMTP_FROM") or "").strip() or user
-    msg["To"] = to
-    msg.set_content(text)
-    try:
-        if port == 465:
-            smtp = smtplib.SMTP_SSL(host, port, timeout=15)
-        else:
-            smtp = smtplib.SMTP(host, port, timeout=15)
-            smtp.starttls()
-        with smtp:
-            if user:
-                smtp.login(user, os.getenv("SMTP_PASSWORD") or "")
-            smtp.send_message(msg)
-        print(f"[auth] Email sent to {to}: {subject.split(':')[0]}")
-        return True
-    except (OSError, smtplib.SMTPException) as e:
-        print(f"[auth] Could not email {to}: {e}")
-        return False
-
-
 def send_code(email: str, user_name: str, code: str):
-    """Email the verification code; without SMTP_HOST, print it to the console (local dev)."""
-    if not smtp_configured():
-        print(f"[auth] SMTP not set up, verification code for {email}: {code}")
+    """Email the verification code; without email set up, print it to the console (local dev)."""
+    if not email_configured():
+        print(f"[auth] Email not set up, verification code for {email}: {code}")
         return
     sent = send_email(
         email,
@@ -686,8 +705,8 @@ class ResetPasswordIn(BaseModel):
 
 
 def send_reset_link(email: str, user_name: str, link: str):
-    if not smtp_configured():
-        print(f"[auth] SMTP not set up, password reset link for {email}: {link}")
+    if not email_configured():
+        print(f"[auth] Email not set up, password reset link for {email}: {link}")
         return
     sent = send_email(
         email,
