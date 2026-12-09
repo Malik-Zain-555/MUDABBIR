@@ -1,0 +1,5 @@
+/* Auth popup: only what Tailwind can't reach. Google renders its own
+   button in an iframe; keep its wrapper inside the card on 375 px. */
+.auth-google-slot > div {
+  max-width: 100%;
+}
