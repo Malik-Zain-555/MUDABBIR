@@ -1,12 +1,13 @@
 import { forwardRef, useId, useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { ChevronDown, Eye, EyeOff } from "lucide-react";
 import { authText } from "../../data/authData";
 import { focusRing } from "../ui/motion";
 
+
 // Label + input + hint/error. Errors are linked with aria-describedby.
-// type="password" adds a show/hide toggle.
+// type="password" adds a show/hide toggle; `options` renders a <select>.
 const FormField = forwardRef(function FormField(
-  { label, error, hint, type = "text", className = "", ...inputProps },
+  { label, error, hint, type = "text", options, className = "", ...inputProps },
   ref,
 ) {
   const id = useId();
@@ -16,27 +17,50 @@ const FormField = forwardRef(function FormField(
   const hintId = `${id}-hint`;
   const describedBy = [error && errorId, hint && !error && hintId].filter(Boolean).join(" ") || undefined;
 
+  const fieldClass = `w-full rounded-xl border bg-surface px-4 py-2.5 text-sm text-ink placeholder:text-ink/40 transition-colors focus:outline-none focus:ring-2 read-only:cursor-default read-only:bg-sage-tint/50 read-only:text-ink/60 ${
+    error
+      ? "border-red-500 focus:border-red-500 focus:ring-red-500/25"
+      : "border-emerald-deep/15 hover:border-emerald-deep/30 focus:border-emerald-deep focus:ring-emerald-deep/15"
+  }`;
+
   return (
     <div className={className}>
       <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-emerald-deep">
         {label}
       </label>
       <div className="relative">
-        <input
-          ref={ref}
-          id={id}
-          type={isPassword && shown ? "text" : type}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy}
-          className={`w-full rounded-xl border bg-surface px-4 py-2.5 text-sm text-ink placeholder:text-ink/40 transition-colors focus:outline-none focus:ring-2 ${
-            isPassword ? "pr-11" : ""
-          } ${
-            error
-              ? "border-red-500 focus:border-red-500 focus:ring-red-500/25"
-              : "border-emerald-deep/15 hover:border-emerald-deep/30 focus:border-emerald-deep focus:ring-emerald-deep/15"
-          }`}
-          {...inputProps}
-        />
+        {options ? (
+          <select
+            ref={ref}
+            id={id}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={describedBy}
+            className={`${fieldClass} appearance-none pr-10`}
+            {...inputProps}
+          >
+            {options.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <input
+            ref={ref}
+            id={id}
+            type={isPassword && shown ? "text" : type}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={describedBy}
+            className={`${fieldClass} ${isPassword ? "pr-11" : ""}`}
+            {...inputProps}
+          />
+        )}
+        {options && (
+          <ChevronDown
+            className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/50"
+            aria-hidden="true"
+          />
+        )}
         {isPassword && (
           <button
             type="button"

@@ -1,30 +1,45 @@
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import AuthLayout, { OrDivider, SwitchLine } from "./AuthLayout";
 import LoginForm from "./LoginForm";
 import SignupForm from "./SignupForm";
 import GoogleButton from "./GoogleButton";
-import VerifyNotice from "./VerifyNotice";
+import VerifyEmail from "./VerifyEmail";
+import ForgotPasswordForm from "./ForgotPasswordForm";
+import ResetPasswordForm from "./ResetPasswordForm";
 import { EASE } from "../ui/motion";
 import { authText } from "../../data/authData";
+import { saveAuth } from "../../data/authApi";
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select, textarea, iframe, [tabindex]:not([tabindex="-1"])';
 
 // Login / sign-up popup over a blurred page. `mode` is "login", "signup",
 // "verify" or null (closed); the owner (PageShell) keeps it in step with the URL.
-export default function AuthModal({ mode, email, onModeChange, onClose, onLoggedIn }) {
+export default function AuthModal({ mode, email, justSent, onModeChange, onClose, onLoggedIn }) {
   return (
     <AnimatePresence>
       {mode && (
-        <Dialog key="auth" mode={mode} email={email} onModeChange={onModeChange} onClose={onClose} onLoggedIn={onLoggedIn} />
+        <Dialog
+          key="auth"
+          mode={mode}
+          email={email}
+          justSent={justSent}
+          onModeChange={onModeChange}
+          onClose={onClose}
+          onLoggedIn={onLoggedIn}
+        />
       )}
     </AnimatePresence>
   );
 }
 
-function Dialog({ mode, email, onModeChange, onClose, onLoggedIn }) {
+function Dialog({ mode, email, justSent, onModeChange, onClose: closeDialog, onLoggedIn }) {
   const titleId = useId();
+  // Set once the code is accepted: the user is logged in from then on.
+  const [verified, setVerified] = useState(false);
+  // After verifying, closing reloads home so the Navbar shows the account.
+  const onClose = verified ? () => window.location.assign("/") : closeDialog;
   const card = useRef(null);
   const onCloseRef = useRef(onClose);
 
@@ -72,9 +87,9 @@ function Dialog({ mode, email, onModeChange, onClose, onLoggedIn }) {
     card.current?.querySelector("input")?.focus({ preventScroll: true });
   }, [mode]);
 
-  const t = authText[mode];
-  const other = mode === "login" ? "signup" : "login";
-  const toVerify = (addr) => onModeChange("verify", addr);
+  const t = mode === "verify" && verified ? authText.verified : authText[mode];
+  const other = mode === "signup" || mode === "forgot" ? "login" : "signup";
+  const toVerify = (addr, opts) => onModeChange("verify", addr, opts);
 
   return (
     <motion.div
@@ -104,7 +119,7 @@ function Dialog({ mode, email, onModeChange, onClose, onLoggedIn }) {
           title={t.title}
           intro={t.intro}
           footer={
-            mode !== "verify" && (
+            (mode === "login" || mode === "signup" || mode === "forgot") && (
               <SwitchLine prompt={t.switchPrompt} label={t.switchLabel} onClick={() => onModeChange(other)} />
             )
           }
@@ -116,13 +131,32 @@ function Dialog({ mode, email, onModeChange, onClose, onLoggedIn }) {
             transition={{ duration: 0.25, ease: EASE }}
           >
             {mode === "verify" ? (
-              <VerifyNotice email={email} onBack={() => onModeChange("login", email)} />
+              <VerifyEmail
+                email={email}
+                justSent={justSent}
+                verified={verified}
+                onVerified={(body) => {
+                  saveAuth(body);
+                  setVerified(true);
+                }}
+                onContinue={() => window.location.assign("/")}
+                onModeChange={onModeChange}
+              />
+            ) : mode === "forgot" ? (
+              <ForgotPasswordForm initialEmail={email} onBackToLogin={(addr) => onModeChange("login", addr)} />
+            ) : mode === "reset" ? (
+              <ResetPasswordForm onLoggedIn={onLoggedIn} onModeChange={onModeChange} />
             ) : (
               <>
                 {mode === "login" ? (
-                  <LoginForm initialEmail={email} onLoggedIn={onLoggedIn} onNeedsVerify={toVerify} />
+                  <LoginForm
+                    initialEmail={email}
+                    onLoggedIn={onLoggedIn}
+                    onNeedsVerify={toVerify}
+                    onForgot={(addr) => onModeChange("forgot", addr)}
+                  />
                 ) : (
-                  <SignupForm onSignedUp={toVerify} />
+                  <SignupForm onSignedUp={(addr) => toVerify(addr, { justSent: true })} />
                 )}
                 <OrDivider />
                 <GoogleButton mode={mode} onLoggedIn={onLoggedIn} />

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { LogOut, Menu, User, X } from "lucide-react";
+import { LogOut, Menu, Settings, User, X } from "lucide-react";
 import { navLinks, QURAN_PATH } from "../../data/landingData";
-import { authFromLocation } from "../../data/authData";
+import { ACCOUNT_PATH, accountText, authFromLocation } from "../../data/authData";
 import { clearAuth, getAuth } from "../../data/authApi";
 import IslamicStar from "../ui/IslamicStar";
 
@@ -11,7 +11,7 @@ import IslamicStar from "../ui/IslamicStar";
 function activeHref() {
   const raw = authFromLocation().mode ? window.history.state?.authFrom?.split("?")[0] ?? "/" : window.location.pathname;
   const path = raw.replace(/\/+$/, "") || "/";
-  const known = navLinks.some((l) => l.type === "link" && l.href === path);
+  const known = path === ACCOUNT_PATH || navLinks.some((l) => l.type === "link" && l.href === path);
   return known ? path : QURAN_PATH;
 }
 
@@ -123,13 +123,21 @@ export default function Navbar({ onOpenAuth }) {
                     <p className="truncate text-sm font-bold text-emerald-deep">{user.userName}</p>
                     <p className="truncate text-xs text-ink/60">{user.email}</p>
                   </div>
+                  <a
+                    href={ACCOUNT_PATH}
+                    aria-current={current === ACCOUNT_PATH ? "page" : undefined}
+                    className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-ink/75 transition hover:bg-sage-tint hover:text-emerald-deep ${focus}`}
+                  >
+                    <Settings className="h-4 w-4" aria-hidden="true" />
+                    {accountText.menu}
+                  </a>
                   <button
                     type="button"
                     onClick={logOut}
                     className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-ink/75 transition hover:bg-sage-tint hover:text-emerald-deep ${focus}`}
                   >
                     <LogOut className="h-4 w-4" aria-hidden="true" />
-                    Log out
+                    {accountText.logOut}
                   </button>
                 </motion.div>
               )}

@@ -7,7 +7,9 @@ import { AUTH_PATHS, authFromLocation } from "../../data/authData";
 import { saveAuth } from "../../data/authApi";
 
 function authUrl(mode, email) {
-  return mode === "verify" && email ? `${AUTH_PATHS.verify}?email=${encodeURIComponent(email)}` : AUTH_PATHS[mode];
+  if (mode === "verify" && email) return `${AUTH_PATHS.verify}?email=${encodeURIComponent(email)}`;
+  if (mode === "reset") return AUTH_PATHS.reset + window.location.search; // keep ?token=
+  return AUTH_PATHS[mode];
 }
 
 // Every page: glass navbar, <main>, footer, and the login / sign-up popup.
@@ -25,14 +27,15 @@ export default function PageShell({ className = "", children }) {
 
   // Open (or switch) the popup. The first open pushes one history entry that
   // remembers the page underneath; switching views only replaces it.
-  function openAuth(mode, email = "") {
+  // opts.justSent: a code was just emailed (starts the resend cooldown).
+  function openAuth(mode, email = "", opts = {}) {
     const url = authUrl(mode, email);
     if (auth.mode) {
       window.history.replaceState(window.history.state, "", url);
     } else {
       window.history.pushState({ authFrom: window.location.pathname + window.location.search }, "", url);
     }
-    setAuth({ mode, email });
+    setAuth({ mode, email, justSent: Boolean(opts.justSent) });
   }
 
   function closeAuth() {
@@ -56,6 +59,7 @@ export default function PageShell({ className = "", children }) {
       <AuthModal
         mode={auth.mode}
         email={auth.email}
+        justSent={auth.justSent}
         onModeChange={openAuth}
         onClose={closeAuth}
         onLoggedIn={handleLoggedIn}
