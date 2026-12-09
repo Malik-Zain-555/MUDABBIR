@@ -3,11 +3,12 @@ import FormField from "./FormField";
 import { FormAlert, SubmitButton } from "./AuthLayout";
 import { authText, fieldText, validateLogin } from "../../data/authData";
 import { AuthError, errorMessage, login } from "../../data/authApi";
+import { focusRing } from "../ui/motion";
 
 const FIELDS = ["email", "password"];
 
 // Email + password. 403 EMAIL_NOT_VERIFIED sends the user to the verify view.
-export default function LoginForm({ initialEmail = "", onLoggedIn, onNeedsVerify }) {
+export default function LoginForm({ initialEmail = "", onLoggedIn, onNeedsVerify, onForgot }) {
   const [form, setForm] = useState({ email: initialEmail, password: "" });
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState("");
@@ -71,6 +72,15 @@ export default function LoginForm({ initialEmail = "", onLoggedIn, onNeedsVerify
         error={errors.password}
         required
       />
+      <div className="-mt-1 flex justify-end">
+        <button
+          type="button"
+          onClick={() => onForgot(form.email.trim())}
+          className={`rounded text-sm font-semibold text-emerald-deep underline-offset-4 hover:underline ${focusRing}`}
+        >
+          {authText.forgotLink}
+        </button>
+      </div>
       <SubmitButton busy={busy} label={authText.login.submit} busyLabel={authText.login.busy} />
     </form>
   );

@@ -44,10 +44,31 @@ export const googleLogin = (credential) => request("/google", { body: { credenti
 
 export const fetchMe = (token) => request("/me", { token });
 
+export const verifyEmail = (email, code) =>
+  request("/verify-email", { body: { email: email.trim().toLowerCase(), code } });
+
+export const resendCode = (email) => request("/resend-code", { body: { email: email.trim().toLowerCase() } });
+
+// Forgot password: the email gets a one-time link to /reset-password?token=…
+export const forgotPassword = (email) =>
+  request("/forgot-password", { body: { email: email.trim().toLowerCase() } });
+
+export const resetPassword = (token, password) => request("/reset-password", { body: { token, password } });
+
+// Account settings (needs the login token).
+export const getProfile = (token) => request("/profile", { token });
+
+export const updateProfile = (token, changes) => request("/profile", { token, method: "PATCH", body: changes });
+
+export const changePassword = (token, currentPassword, newPassword) =>
+  request("/change-password", { token, body: { currentPassword, newPassword } });
+
 // A message for the form from any error thrown above.
 export function errorMessage(err, { network, generic }) {
   if (!(err instanceof AuthError) || err.status === 0) return network;
-  return typeof err.detail === "string" && err.status < 500 ? err.detail : generic;
+  if (err.status >= 500) return generic;
+  if (typeof err.detail === "string") return err.detail;
+  return typeof err.detail?.message === "string" ? err.detail.message : generic; // e.g. 429 {message, retryAfter}
 }
 
 // --- stored login ---
