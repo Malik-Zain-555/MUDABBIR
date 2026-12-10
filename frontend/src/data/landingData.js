@@ -59,34 +59,6 @@ export const services = [
 export const marqueeText =
   "Welcome to Mudabbir. Read the Quran today. More study tools are on the way.";
 
-export const trendingTopics = [
-  { title: "Patience (Sabr)", meta: "128 ayat" },
-  { title: "Gratitude (Shukr)", meta: "74 ayat" },
-  { title: "Justice (Adl)", meta: "61 ayat" },
-  { title: "Parents and family", meta: "52 ayat" },
-  { title: "Trust in Allah (Tawakkul)", meta: "47 ayat" },
-  { title: "Honesty", meta: "39 ayat" },
-  { title: "Knowledge and reflection", meta: "85 ayat" },
-  { title: "Charity (Sadaqah)", meta: "66 ayat" },
-];
-
-export const trendingMccs = [
-  { title: "Understanding Surah Al-Fatiha", meta: "4 lessons" },
-  { title: "Tajweed Basics", meta: "8 lessons" },
-  { title: "Stories of the Prophets", meta: "10 lessons" },
-  { title: "Quranic Arabic Words", meta: "12 lessons" },
-  { title: "Reflecting on Juz Amma", meta: "6 lessons" },
-  { title: "Dua from the Quran", meta: "5 lessons" },
-  { title: "Ethics in the Quran", meta: "7 lessons" },
-  { title: "Memorisation Habits", meta: "4 lessons" },
-];
-
-export const aiDuroos = [
-  { title: "Dars: Staying patient in hardship", kind: "Dars" },
-  { title: "Khutbah: The value of honest work", kind: "Khutbah" },
-  { title: "Dars: Gratitude in daily life", kind: "Dars" },
-];
-
 export const stats = [
   { label: "Total Topics", value: 120 },
   { label: "Total Users", value: 2450 },
