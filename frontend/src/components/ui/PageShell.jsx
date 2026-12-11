@@ -54,7 +54,7 @@ export default function PageShell({ className = "", children }) {
       <div className={`flex min-h-screen flex-col bg-alabaster font-sans text-ink ${className}`}>
         <Navbar onOpenAuth={openAuth} />
         <main className="flex-1">{children}</main>
-        <Footer />
+        <Footer onOpenAuth={openAuth} />
       </div>
       <AuthModal
         mode={auth.mode}

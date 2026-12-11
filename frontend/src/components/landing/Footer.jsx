@@ -1,39 +1,119 @@
-import { navLinks } from "../../data/landingData";
-import IslamicStar from "../ui/IslamicStar";
+import { ArrowRight, BookOpen } from "lucide-react";
+import { QURAN_PATH, footerUi, navLinks } from "../../data/landingData";
+import { ACCOUNT_PATH } from "../../data/authData";
+import { getAuth } from "../../data/authApi";
+import BrandLogo from "../ui/BrandLogo";
 
-export default function Footer() {
-  const pages = navLinks.filter((l) => l.type === "link");
+const focusLight = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-accent";
+
+// Open the popup in place; middle-click / new tab still follows the real link.
+const plainClick = (e) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+
+function FooterLink({ href, children, onClick }) {
   return (
-    <footer className="bg-islamic-pattern text-white">
-      <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-12 md:flex-row md:items-start md:justify-between">
-        <div className="max-w-sm">
-          <a href="/" className="inline-flex items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-gold-accent">
-              <IslamicStar className="h-5 w-5" />
-            </span>
-            <span className="text-lg font-extrabold">Mudabbir</span>
+    <a
+      href={href}
+      onClick={onClick}
+      className={`group inline-flex items-center rounded text-[15px] text-white/75 transition-colors hover:text-white ${focusLight}`}
+    >
+      <span aria-hidden="true" className="h-px w-0 bg-gold-accent transition-all duration-300 group-hover:mr-2 group-hover:w-3" />
+      {children}
+    </a>
+  );
+}
+
+function Column({ title, children }) {
+  return (
+    <div>
+      <h2 className="text-sm font-bold text-gold-accent">{title}</h2>
+      <ul className="mt-4 space-y-3">{children}</ul>
+    </div>
+  );
+}
+
+export default function Footer({ onOpenAuth }) {
+  const user = getAuth()?.user ?? null;
+  const authLinks = navLinks.filter((l) => l.type === "auth");
+  const year = new Date().getFullYear();
+
+  return (
+    <footer className="bg-islamic-pattern relative mt-auto text-white">
+      <div aria-hidden="true" className="h-1 bg-gradient-to-r from-transparent via-gold-accent to-transparent" />
+
+      <div className="mx-auto max-w-6xl px-4">
+        {/* Call to action */}
+        <div className="flex flex-col items-start gap-5 border-b border-white/10 py-10 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-2xl font-extrabold tracking-tight">{footerUi.ctaTitle}</p>
+            <p className="mt-1 text-white/70">{footerUi.ctaText}</p>
+          </div>
+          <a
+            href={QURAN_PATH}
+            className={`group inline-flex shrink-0 items-center gap-2 rounded-full bg-gold-accent px-5 py-3 text-sm font-bold text-emerald-deep shadow-lg shadow-black/20 transition-colors hover:bg-white ${focusLight}`}
+          >
+            <BookOpen className="h-4 w-4" aria-hidden="true" />
+            {footerUi.ctaButton}
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
           </a>
-          <p className="mt-3 text-sm leading-6 text-white/70">Subject Specific Study of Quran al-Hakeem.</p>
-          <p lang="ar" dir="rtl" className="mt-2 text-left font-arabic text-xl text-gold-accent/90">
-            أَفَلَا يَتَدَبَّرُونَ الْقُرْآنَ
-          </p>
         </div>
-        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-10 gap-y-2 text-sm sm:grid-cols-3">
-          {pages.map((l) => (
-            <a
-              key={l.label}
-              href={l.href}
-              className="rounded text-white/75 transition hover:text-gold-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            >
-              {l.label}
+
+        {/* Brand and links, all starting from the left */}
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 py-12 sm:grid-cols-3 lg:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))] lg:gap-12">
+          <div className="col-span-2 sm:col-span-3 lg:col-span-1">
+            <a href="/" aria-label="Mudabbir home" className={`inline-flex rounded-2xl ${focusLight}`}>
+              <BrandLogo plate alt="" className="h-20" />
             </a>
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/70">{footerUi.mission}</p>
+            <figure className="mt-5 max-w-sm border-l-2 border-gold-accent/60 pl-4">
+              <p lang="ar" dir="rtl" className="text-left font-arabic text-2xl !leading-[1.8] text-gold-accent">
+                {footerUi.ayah.arabic}
+              </p>
+              <figcaption className="text-sm text-white/70">
+                {footerUi.ayah.english} <span className="whitespace-nowrap text-white/50">({footerUi.ayah.ref})</span>
+              </figcaption>
+            </figure>
+          </div>
+
+          {footerUi.columns.map((col) => (
+            <Column key={col.title} title={col.title}>
+              {col.links.map((l) => (
+                <li key={l.label}>
+                  <FooterLink href={l.href}>{l.label}</FooterLink>
+                </li>
+              ))}
+            </Column>
           ))}
-        </nav>
+
+          <Column title={footerUi.accountTitle}>
+            {user ? (
+              <li>
+                <FooterLink href={ACCOUNT_PATH}>{footerUi.myAccount}</FooterLink>
+              </li>
+            ) : (
+              authLinks.map((l) => (
+                <li key={l.label}>
+                  <FooterLink
+                    href={l.href}
+                    onClick={(e) => {
+                      if (!onOpenAuth || !plainClick(e)) return;
+                      e.preventDefault();
+                      onOpenAuth(l.mode);
+                    }}
+                  >
+                    {l.label}
+                  </FooterLink>
+                </li>
+              ))
+            )}
+          </Column>
+        </div>
       </div>
-      <div className="mx-auto max-w-7xl px-4">
-        <div className="h-px bg-gradient-to-r from-transparent via-gold-accent/50 to-transparent" />
+
+      <div className="border-t border-white/10">
+        <p className="mx-auto max-w-6xl px-4 py-5 text-sm text-white/60">
+          © {year} {footerUi.team}
+        </p>
       </div>
-      <p className="px-4 py-5 text-center text-sm font-semibold text-white/80">Mudabbir Team · {new Date().getFullYear()}</p>
     </footer>
   );
 }
