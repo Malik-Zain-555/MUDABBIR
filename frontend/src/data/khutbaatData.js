@@ -5,7 +5,7 @@
 // only use the async getters at the bottom of this file; wiring the API means
 // changing the getter bodies to fetch(...) and nothing else.
 //
-// subjectIds (1-7) and scholar userIds (101-103) match subjectsData.js.
+// subjectIds (1-6) and scholar userIds (101-103) match subjectsData.js.
 // KHUTBAAT has no audio, PDF or Dars/Khutbah-kind column in v5, so the kind
 // lives in the title and Audio is "coming soon".
 
@@ -45,11 +45,12 @@ export const khutbaatUi = {
 // ---------------------------------------------------------------------------
 
 export const khutbaSubjects = [
-  { subjectId: 1, subjectName: "الآخرة", subjectNameEng: "Al-Akhirah (The Hereafter)" },
-  { subjectId: 4, subjectName: "الصبر", subjectNameEng: "As-Sabr (Patience)" },
-  { subjectId: 5, subjectName: "الشكر", subjectNameEng: "Ash-Shukr (Gratitude)" },
-  { subjectId: 6, subjectName: "بر الوالدين", subjectNameEng: "Birr al-Walidayn (Kindness to Parents)" },
-  { subjectId: 7, subjectName: "العدل", subjectNameEng: "Al-Adl (Justice)" },
+  { subjectId: 1, subjectName: "التوحيد", subjectNameEng: "At-Tawheed (Oneness of Allah)" },
+  { subjectId: 2, subjectName: "الملائكة", subjectNameEng: "Al-Mala'ikah (The Angels)" },
+  { subjectId: 3, subjectName: "الصحف", subjectNameEng: "As-Suhuf (The Revealed Books)" },
+  { subjectId: 4, subjectName: "الرسالة", subjectNameEng: "Ar-Risalah (Prophethood)" },
+  { subjectId: 5, subjectName: "الآخرة", subjectNameEng: "Al-Akhirah (The Hereafter)" },
+  { subjectId: 6, subjectName: "القدر", subjectNameEng: "Al-Qadr (Divine Decree)" },
 ];
 
 // ---------------------------------------------------------------------------
@@ -72,45 +73,84 @@ export const scholars = [
 export const khutbaat = [
   {
     khutbaId: 1,
-    subjectId: 4,
-    title: "Dars: Staying Patient in Hardship",
+    subjectId: 1,
+    title: "Dars: Knowing the One God",
     khutbaDescription:
-      "Every believer is tested, and the Quran tells us so plainly: \"We will surely test you with something of fear and hunger and a loss of wealth and lives and fruits, but give good tidings to the patient\" (2:155).\n\nThis dars walks through what sabr means in the Quran, why trials come, and the words Allah teaches us to say when they do. It ends with practical steps for building patience before hardship arrives, not only during it.",
+      "\"Say, He is Allah, [who is] One\" (112:1). Four short ayaat of Surah Al-Ikhlas carry the whole of Tawheed, and the Prophet ﷺ described this surah as equal to a third of the Quran.\n\nThis dars reads Surah Al-Ikhlas and Ayat al-Kursi side by side to show who Allah is, why He alone deserves worship, and why associating partners with Him is the gravest wrong.",
     learningObjectives:
-      "Define sabr using the ayaat of Surah Al-Baqarah 2:153-157\nExplain why trials are part of Allah's plan for the believer\nMemorise and understand the response taught in 2:156\nPlan one daily habit that builds patience",
-    subheading1: "What sabr means: steadfastness in obedience, away from sin, and through hardship",
-    subheading2: "Seek help through patience and prayer: \"Indeed, Allah is with the patient\" (2:153)",
-    subheading3: "Trials are certain: fear, hunger and loss (2:155)",
-    subheading4: "The words of the patient: \"Indeed we belong to Allah, and indeed to Him we will return\" (2:156)",
-    subheading5: "The reward: blessings, mercy and guidance (2:157), and reward without account (39:10)",
+      "Explain the four statements of Surah Al-Ikhlas (112:1-4)\nDescribe Allah's attributes named in Ayat al-Kursi (2:255)\nUse 21:22 to explain why there can only be one God\nExplain why shirk is the sin Allah does not forgive (4:48)",
+    subheading1: "He is Allah, One; the Eternal Refuge; nothing is equal to Him (112:1-4)",
+    subheading2: "Your god is one God; there is no deity except Him (2:163)",
+    subheading3: "The Ever-Living, the Sustainer of all existence: Ayat al-Kursi (2:255)",
+    subheading4: "Had there been other gods, the heavens and earth would have been ruined (21:22)",
+    subheading5: "The one sin not forgiven: associating partners with Allah (4:48)",
     khutbaSummary:
-      "Patience is not passive waiting; it is holding firm to obedience and trust in Allah when life is hard. The Quran tells believers to seek help through patience and prayer, promises that trials will come, and teaches the response \"to Allah we belong and to Him we return\". Those who are patient receive blessings, mercy and guidance from their Lord, and a reward without account.",
+      "Tawheed is the foundation of faith: Allah is One, the Eternal Refuge, who neither begets nor was born, and nothing is equal to Him. Ayat al-Kursi describes Him as the Ever-Living who sustains everything and never tires or sleeps. The order of the heavens and earth itself shows there is only one God. Because worship belongs to Him alone, associating partners with Allah is the one sin He does not forgive for whoever dies upon it.",
     approvalStatus: "APPROVED",
-    approvedBy: 102,
-    approvedAt: "2026-11-28T10:15:00Z",
+    approvedBy: 101,
+    approvedAt: "2026-12-04T09:00:00Z",
   },
   {
     khutbaId: 2,
-    subjectId: 5,
-    title: "Dars: Gratitude in Daily Life",
+    subjectId: 2,
+    title: "Khutbah: The Angels Who Never Disobey",
     khutbaDescription:
-      "\"If you are grateful, I will surely increase you [in favor]\" (14:7). Gratitude is one of the shortest roads to Allah's pleasure, yet the Quran notes that \"few of My servants are grateful\" (34:13).\n\nThis dars looks at how the Quran links remembrance, gratitude and increase, and how a believer can turn ordinary moments into shukr.",
+      "\"Whoever disbelieves in Allah, His angels, His books, His messengers, and the Last Day has certainly gone far astray\" (4:136).\n\nThis khutbah introduces the angels as the Quran describes them: obedient servants who brought down revelation, who record every word we speak, and who never disobey Allah in what He commands.",
     learningObjectives:
-      "Explain the promise of increase for the grateful in 14:7\nConnect remembrance and gratitude using 2:152\nRecognise that gratitude benefits the one who is grateful (31:12)\nPractise a daily routine of thanking Allah",
-    subheading1: "Remember Me; I will remember you, and be grateful to Me (2:152)",
-    subheading2: "The promise of increase for the grateful (14:7)",
-    subheading3: "Gratitude benefits the grateful: the wisdom of Luqman (31:12)",
-    subheading4: "\"Few of My servants are grateful\" (34:13): turning blessings into worship",
-    subheading5: null,
+      "Explain why belief in the angels is part of faith (4:136)\nName the angels mentioned in 2:97-98 and their role\nDescribe the recording angels in 50:17-18\nReflect on how this belief changes our speech",
+    subheading1: "Belief in the angels is a pillar of faith (4:136)",
+    subheading2: "The angels obeyed the command to prostrate to Adam (2:34)",
+    subheading3: "Jibreel brought the Quran down upon the Prophet's heart (2:97-98)",
+    subheading4: "Messengers with wings, two, three and four (35:1)",
+    subheading5: "Two recorders, and not a word goes unwritten (50:17-18)",
     khutbaSummary:
-      "Gratitude begins with remembering Allah and recognising that every blessing is from Him. The Quran promises increase to those who are grateful and warns that denial of favour is serious. Gratitude does not benefit Allah, who is free of need; it benefits the one who is grateful. Few people are truly thankful, so the believer works to make shukr a daily habit in words and actions.",
+      "Believing in the angels is part of faith, and denying them is going far astray. The Quran shows them obeying Allah's command to prostrate to Adam, and names Jibreel, who brought the Quran down upon the Prophet's heart, and Mikael. Allah made them messengers with wings, and appointed two angels who record every word a person utters. Knowing that every word is written is a daily reason to guard the tongue.",
     approvalStatus: "APPROVED",
-    approvedBy: 102,
-    approvedAt: "2026-11-29T09:00:00Z",
+    approvedBy: 101,
+    approvedAt: "2026-12-03T11:20:00Z",
   },
   {
     khutbaId: 3,
-    subjectId: 1,
+    subjectId: 3,
+    title: "Dars: The Books Allah Sent Down",
+    khutbaDescription:
+      "\"The Messenger has believed in what was revealed to him from his Lord, and [so have] the believers. All of them have believed in Allah and His angels and His books and His messengers\" (2:285).\n\nThis dars traces the revealed books named in the Quran, from the scriptures of Ibrahim and Musa to the Tawrah, the Zabur and the Injeel, and explains why the Quran is the final book that confirms and safeguards them all.",
+    learningObjectives:
+      "Explain why belief in all the revealed books is part of faith (2:285)\nName the scriptures mentioned in 87:18-19, 4:163, 5:44 and 5:46\nExplain how the Quran confirms and stands over earlier books (5:48)",
+    subheading1: "The believers believe in all of Allah's books (2:285)",
+    subheading2: "The scriptures of Ibrahim and Musa (87:18-19)",
+    subheading3: "The Tawrah with guidance and light, and the Injeel confirming it (5:44, 5:46)",
+    subheading4: "The Zabur given to Dawud (4:163)",
+    subheading5: "The Quran: confirming what came before and a criterion over it (3:3, 5:48)",
+    khutbaSummary:
+      "Allah guided people through revealed books, and the believers accept all of them. The Quran mentions the scriptures of Ibrahim and Musa, the Tawrah with its guidance and light, the Zabur given to Dawud, and the Injeel given to Isa. The Quran was then revealed in truth, confirming what came before it and standing as a criterion over it, so it is the book a believer turns to for guidance today.",
+    approvalStatus: "APPROVED",
+    approvedBy: 102,
+    approvedAt: "2026-12-02T14:10:00Z",
+  },
+  {
+    // Only subheading1-3 are set: the outline must skip the null ones.
+    khutbaId: 4,
+    subjectId: 4,
+    title: "Khutbah: A Mercy to the Worlds",
+    khutbaDescription:
+      "\"And We have not sent you, [O Muhammad], except as a mercy to the worlds\" (21:107).\n\nThis short khutbah reflects on the mission of the Prophet ﷺ: a messenger to all of mankind, sent to recite Allah's verses, purify people and teach them the Book and wisdom.",
+    learningObjectives:
+      "Explain the universal mission of the Prophet ﷺ (7:158, 21:107)\nDescribe the three duties of the Messenger in 3:164\nExplain why the Prophet ﷺ is a human messenger (18:110)",
+    subheading1: "Sent to all of mankind as a mercy to the worlds (7:158, 21:107)",
+    subheading2: "Reciting, purifying and teaching the Book and wisdom (3:164)",
+    subheading3: "A human being to whom revelation comes (18:110)",
+    subheading4: null,
+    subheading5: null,
+    khutbaSummary:
+      "The Prophet Muhammad ﷺ was sent to all of mankind as a mercy to the worlds. Allah describes his mission as reciting His verses, purifying the believers and teaching them the Book and wisdom. He is a human being to whom revelation came, and he called people to worship Allah alone, never himself. Following him is how we receive that mercy.",
+    approvalStatus: "APPROVED",
+    approvedBy: 103,
+    approvedAt: "2026-12-01T08:45:00Z",
+  },
+  {
+    khutbaId: 5,
+    subjectId: 5,
     title: "Khutbah: Preparing for the Day of Return",
     khutbaDescription:
       "\"Every soul will taste death, and you will only be given your [full] compensation on the Day of Resurrection\" (3:185).\n\nThis khutbah reminds the congregation that the life of this world is short and that every deed, even an atom's weight, will be seen. It calls listeners to prepare for the meeting with Allah while there is still time.",
@@ -128,34 +168,33 @@ export const khutbaat = [
     approvedAt: "2026-11-30T12:30:00Z",
   },
   {
-    // Only subheading1-3 are set: the outline must skip the null ones.
-    khutbaId: 4,
-    subjectId: 7,
-    title: "Khutbah: Standing Firm for Justice",
+    khutbaId: 6,
+    subjectId: 6,
+    title: "Dars: Trusting Allah's Decree",
     khutbaDescription:
-      "\"O you who have believed, be persistently standing firm in justice, witnesses for Allah, even if it be against yourselves or parents and relatives\" (4:135).\n\nThis short khutbah explains that justice in the Quran is owed to everyone: to ourselves, to our families, and even to people we dislike.",
+      "\"No disaster strikes upon the earth or among yourselves except that it is in a register before We bring it into being\" (57:22).\n\nThis dars explains belief in Al-Qadr: that Allah created everything in measure and knows and has written all that happens. It shows how this belief brings calm in loss, humility in success, and trust while still making every effort.",
     learningObjectives:
-      "Explain the command of justice in 16:90\nApply 4:135 to testimony involving relatives\nExplain why justice is \"nearer to righteousness\" (5:8)",
-    subheading1: "Allah orders justice and good conduct (16:90)",
-    subheading2: "Justice even against yourselves and your relatives (4:135)",
-    subheading3: "Do not let hatred of a people prevent you from being just (5:8)",
-    subheading4: null,
-    subheading5: null,
+      "Explain that Allah created all things with predestination (54:49)\nDescribe Allah's complete knowledge of the unseen (6:59)\nExplain the purpose of belief in Qadr given in 57:22-23\nConnect Qadr with trust and effort (9:51, 65:3)",
+    subheading1: "All things were created with predestination (54:49)",
+    subheading2: "With Him are the keys of the unseen; not a leaf falls without His knowledge (6:59)",
+    subheading3: "Every disaster is in a register before it happens (57:22)",
+    subheading4: "So you do not despair over loss or exult over gain (57:23)",
+    subheading5: "Whoever relies upon Allah, He is sufficient for him (9:51, 65:3)",
     khutbaSummary:
-      "Justice is a direct command of Allah. The Quran asks believers to stand firm for justice as witnesses for Allah, even when the truth is against themselves, their parents or their relatives, and never to let dislike of a people push them into injustice. Being just is nearer to righteousness, and Allah is aware of everything we do.",
+      "Allah created everything in measure, knows the unseen completely, and wrote every event before it came into being. The Quran gives the purpose of this belief directly: so that a believer does not despair over what is lost or become arrogant over what is gained. Nothing strikes us except what Allah has decreed, and whoever relies on Him finds Him sufficient, so the believer works hard and leaves the outcome to Allah.",
     approvalStatus: "APPROVED",
-    approvedBy: 103,
-    approvedAt: "2026-12-01T08:45:00Z",
+    approvedBy: 102,
+    approvedAt: "2026-11-29T09:00:00Z",
   },
   {
     // Awaiting scholar review: must not appear on the public page.
-    khutbaId: 5,
-    subjectId: 6,
-    title: "Khutbah: The Rights of Parents",
-    khutbaDescription: "Draft khutbah on 17:23-24, 31:14 and 46:15, awaiting review.",
-    learningObjectives: "Explain the commands about parents in 17:23-24",
-    subheading1: "Worship Allah alone, and good treatment to parents (17:23)",
-    subheading2: "Lower to them the wing of humility (17:24)",
+    khutbaId: 7,
+    subjectId: 1,
+    title: "Khutbah: Ayat al-Kursi, the Greatest Ayah",
+    khutbaDescription: "Draft khutbah on 2:255, awaiting review.",
+    learningObjectives: "Explain the attributes of Allah named in 2:255",
+    subheading1: "The Ever-Living, the Sustainer of all existence (2:255)",
+    subheading2: "His Kursi extends over the heavens and the earth (2:255)",
     subheading3: null,
     subheading4: null,
     subheading5: null,

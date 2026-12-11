@@ -1,7 +1,8 @@
-import { ArrowRight, GraduationCap } from "lucide-react";
+import { ArrowRight, GraduationCap, Sparkles } from "lucide-react";
 import { mccUi } from "../../data/mccData";
 import { formatDate, formatFee } from "./format";
 import OfferingStatusPill from "./OfferingStatusPill";
+import ComingSoon from "../landing/ComingSoon";
 import PageHero from "../ui/PageHero";
 import RevealOnScroll from "../ui/RevealOnScroll";
 import { cardHover } from "../ui/motion";
@@ -74,6 +75,17 @@ export default function MccCatalog({ courses }) {
                 </RevealOnScroll>
               );
             })}
+            {/* Placeholder for the courses still to come. */}
+            <RevealOnScroll as="li" index={courses.length}>
+              <div className="flex h-full flex-col items-start justify-center rounded-3xl border-2 border-dashed border-gold-accent/50 bg-sage-tint/40 p-6">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold-accent/15 text-gold-accent">
+                  <Sparkles className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <ComingSoon className="mt-4" />
+                <h2 className="mt-3 text-xl font-bold text-emerald-deep">{mccUi.comingSoonTitle}</h2>
+                <p className="mt-1 text-sm text-ink/70">{mccUi.comingSoonBody}</p>
+              </div>
+            </RevealOnScroll>
           </ul>
         )}
       </section>

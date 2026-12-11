@@ -105,7 +105,7 @@ function Dialog({ mode, email, justSent, onModeChange, onClose: closeDialog, onL
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative my-auto w-full max-w-md overflow-hidden rounded-3xl border border-emerald-deep/10 bg-surface shadow-2xl shadow-emerald-deep/30"
+        className="relative my-auto w-full max-w-md overflow-hidden rounded-3xl md:max-w-4xl border border-emerald-deep/10 bg-surface shadow-2xl shadow-emerald-deep/30"
         initial={{ opacity: 0, y: 24, scale: 0.96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 16, scale: 0.97 }}

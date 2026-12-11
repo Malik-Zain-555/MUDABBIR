@@ -12,7 +12,6 @@ export default function LandingPage() {
     <PageShell>
       <ServicesCarousel />
       <MarqueeStrip />
-      <IntroVideo />
       <OurServices
         eyebrow="Explore"
         title="Our Services"
@@ -20,12 +19,11 @@ export default function LandingPage() {
       />
       <TrendingSection />
       <OurServices
-        eyebrow="Scholar reviewed"
         title="AI Content Generation"
-        subtitle="Duroos and khutbaat drafted by AI from Quranic subjects, then approved by scholars."
       />
       <AiDuroosBox />
-      <OurServices eyebrow="Our community" title="Stats" subtitle="Mudabbir in numbers." />
+      <IntroVideo />
+      <OurServices title="Mudabbir Statistics" />
       <StatsCircles />
     </PageShell>
   );

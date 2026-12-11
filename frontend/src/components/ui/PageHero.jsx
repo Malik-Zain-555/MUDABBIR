@@ -60,7 +60,7 @@ export default function PageHero({
           </motion.p>
         )}
         {arabic && (
-          <motion.p variants={fadeUp} lang="ar" dir="rtl" className="mt-5 font-arabic text-5xl text-white sm:text-7xl">
+          <motion.p variants={fadeUp} lang="ar" dir="rtl" className="mt-5 font-arabic text-5xl leading-[1.6] text-white sm:text-7xl">
             {arabic}
           </motion.p>
         )}
