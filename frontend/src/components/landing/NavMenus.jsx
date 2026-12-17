@@ -1,9 +1,10 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, Award, FileDown } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Award } from "lucide-react";
 import { KHUTBAAT_PATH, MCC_PATH, QURAN_PATH, SUBJECTS_PATH, quranMenu } from "../../data/landingData";
-import { subjectAyaat, subjects, subjectsCategories } from "../../data/subjectsData";
+import { approvedCount, subjects, subjectsCategories, subjectsUi } from "../../data/subjectsData";
 import { mccs, mccUi } from "../../data/mccData";
-import { khutbaSubjects, khutbaat } from "../../data/khutbaatData";
+import { khutbaKind, khutbaName, khutbaSubjects, khutbaat, khutbaatUi, scholars } from "../../data/khutbaatData";
+import KindBadge from "../khutbaat/KindBadge";
 import { EASE, focusRing as focus } from "../ui/motion";
 import ComingSoon from "./ComingSoon";
 
@@ -12,9 +13,7 @@ import ComingSoon from "./ComingSoon";
 //    and the main button;
 //  - right: a list built for that section (surahs, subjects by category,
 //    courses by week, duroos and khutbaat).
-// Every panel has the same size; Navbar slides one shared panel between links.
-
-export const PANEL_WIDTH = 760; // keep in sync with w-[760px] below
+// Every panel has the same width and place; its height follows its content.
 
 // "Iman (Beliefs)" -> "Iman", "Family and Society" -> "Family & Society".
 const shortCategory = (name = "") => name.split(" (")[0].replace(" and ", " & ");
@@ -99,7 +98,7 @@ function QuranList() {
 function SubjectsList() {
   return (
     <div>
-      <ListHeading aside={`${subjects.length} subjects`}>Browse subjects</ListHeading>
+      <ListHeading>Browse subjects</ListHeading>
       <div className="space-y-3">
         {subjectsCategories.map((c) => (
           <section key={c.categoryId} aria-label={shortCategory(c.categoryName)}>
@@ -107,15 +106,19 @@ function SubjectsList() {
               <span aria-hidden="true" className="h-1.5 w-1.5 rotate-45 bg-gold-accent" />
               {c.categoryName}
             </p>
-            <ul className="mt-1 grid grid-cols-2 gap-x-1">
+            <ul className="mt-1">
               {subjects
                 .filter((s) => s.categoryId === c.categoryId)
                 .map((s) => (
                   <li key={s.subjectId}>
                     <a href={`${SUBJECTS_PATH}?subjectId=${s.subjectId}`} className={`${row} py-1 hover:bg-sage-tint`}>
-                      <span className="min-w-0 flex-1 text-sm font-semibold text-emerald-deep">{plainName(s.subjectNameEng)}</span>
-                      <span lang="ar" dir="rtl" className="font-arabic text-[1.4rem] !leading-[1.6] text-emerald-deep/80">
+                      {/* Fixed first column, so the Arabic names line up right beside the English. */}
+                      <span className="w-40 shrink-0 text-[15px] font-semibold text-emerald-deep">{plainName(s.subjectNameEng)}</span>
+                      <span lang="ar" dir="rtl" className="flex-1 text-left font-arabic text-[1.4rem] !leading-[1.6] text-emerald-deep">
                         {s.subjectName}
+                      </span>
+                      <span className="shrink-0 text-[13px] font-medium tabular-nums text-ink/70">
+                        {subjectsUi.ayaatCount(approvedCount(s.subjectId))}
                       </span>
                     </a>
                   </li>
@@ -182,31 +185,23 @@ function KhutbaatList() {
           .slice(0, 4)
           .map((k) => {
             const subject = khutbaSubjects.find((s) => s.subjectId === k.subjectId);
-            const isKhutbah = k.title.startsWith("Khutbah");
+            const approver = scholars.find((u) => u.userId === k.approvedBy);
             return (
               <li key={k.khutbaId}>
                 <a href={`${KHUTBAAT_PATH}?khutbaId=${k.khutbaId}`} className={`${row} py-2.5 hover:bg-sage-tint`}>
-                  <span
-                    className={`w-[4.5rem] shrink-0 rounded-md py-1 text-center text-xs font-bold ${
-                      isKhutbah ? "bg-emerald-deep text-white" : "bg-sage-tint text-emerald-deep ring-1 ring-gold-accent/50"
-                    }`}
-                  >
-                    {isKhutbah ? "Khutbah" : "Dars"}
-                  </span>
+                  <KindBadge kind={khutbaKind(k.title)} />
                   <span className="min-w-0 flex-1">
                     <span className="block text-[15px] font-bold leading-snug text-emerald-deep">
-                      {k.title.replace(/^(Dars|Khutbah):\s*/, "")}
+                      {khutbaName(k.title)}
                     </span>
-                    {subject && <span className="block text-xs font-medium text-ink/60">Subject: {plainName(subject.subjectNameEng)}</span>}
-                    <span className="mt-0.5 line-clamp-1 text-[13px] text-ink/70">{k.khutbaSummary}</span>
+                    {subject && <span className="mt-0.5 block text-[13px] text-ink/70">Subject: {plainName(subject.subjectNameEng)}</span>}
+                    {approver && (
+                      <span className="block text-[13px] text-ink/70">
+                        {khutbaatUi.approvedBy} {approver.userName}
+                      </span>
+                    )}
                   </span>
-                  <span
-                    className="flex shrink-0 items-center gap-1 rounded-full bg-sage-tint px-2.5 py-1 text-xs font-semibold text-emerald-deep transition-colors group-hover:bg-emerald-deep group-hover:text-white"
-                    title="Can be printed as a PDF"
-                  >
-                    <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-                    PDF
-                  </span>
+                  <RowArrow />
                 </a>
               </li>
             );
@@ -234,10 +229,10 @@ const MENUS = {
   [SUBJECTS_PATH]: {
     arabic: "موضوعات",
     title: "Quranic subjects",
-    intro: "Follow one theme through the whole Quran, with a scholar's summary.",
+    intro: "Follow one theme through the whole Quran, with an AI-generated summary.",
     facts: [
       [String(subjects.length), "subjects"],
-      [String(subjectAyaat.filter((r) => r.approvedBy != null).length), "ayaat linked"],
+      [String(subjects.reduce((n, s) => n + approvedCount(s.subjectId), 0)), "ayaat linked"],
     ],
     cta: "View all subjects",
     List: SubjectsList,
@@ -254,9 +249,8 @@ const MENUS = {
   [KHUTBAAT_PATH]: {
     arabic: "خطبات و دروس",
     title: "Duroos and khutbaat",
-    intro: "Drafted from a Quranic subject, then approved by a scholar.",
+    intro: "Drafted by AI from a Quranic subject, then approved by a scholar.",
     facts: [[String(approvedKhutbaat().length), "approved"]],
-    badge: { Icon: FileDown, text: "Print any of them as a PDF" },
     cta: "View all",
     List: KhutbaatList,
   },
@@ -286,10 +280,12 @@ function Cover({ menu, href }) {
           {menu.badge.text}
         </p>
       )}
+      <span aria-hidden="true" className="min-h-4 flex-1" />
 
+      {/* At least 16px above the button, also when this column is the tallest. */}
       <a
         href={href}
-        className={`group mt-auto inline-flex items-center justify-center gap-2 rounded-full bg-emerald-deep px-4 py-2.5 text-sm font-bold text-white shadow-sm shadow-emerald-deep/20 transition-colors hover:bg-emerald-rich ${focus}`}
+        className={`group inline-flex items-center justify-center gap-2 rounded-full bg-emerald-deep px-4 py-2.5 text-sm font-bold text-white shadow-sm shadow-emerald-deep/20 transition-colors hover:bg-emerald-rich ${focus}`}
       >
         {menu.cta}
         <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
@@ -298,34 +294,36 @@ function Cover({ menu, href }) {
   );
 }
 
-// caret: x offset (px) of the hovered link's centre inside the panel.
+// caret: distance (px) from the panel's right edge to the hovered link's centre.
 export default function NavMenu({ link, caret }) {
   const menu = MENUS[link.href];
   if (!menu) return null;
   const { List } = menu;
   return (
-    <div className="relative w-[760px]">
-      {/* Gold pointer to the hovered link, sitting on the gold top edge; glides when the panel moves. */}
+    <div className="relative">
+      {/* Gold pointer to the hovered link, sitting on the gold top edge; glides between links. */}
       <motion.span
         aria-hidden="true"
         initial={false}
-        animate={{ left: caret }}
+        animate={{ right: caret }}
         transition={{ duration: 0.25, ease: EASE }}
-        className="absolute -top-1 z-10 h-2.5 w-2.5 -translate-x-1/2 rotate-45 rounded-[2px] bg-gold-accent"
+        className="absolute -top-1 z-10 -mr-[5px] h-2.5 w-2.5 rotate-45 rounded-[2px] bg-gold-accent"
       />
-      <div className="h-[420px] overflow-hidden rounded-2xl border border-emerald-deep/10 bg-surface shadow-2xl shadow-emerald-deep/35">
+      {/* The cap only matters on very short windows, where the panel scrolls. */}
+      <div className="scroll-thin max-h-[calc(100dvh-8rem)] overflow-y-auto overflow-x-hidden rounded-2xl border border-emerald-deep/10 bg-surface shadow-2xl shadow-emerald-deep/35">
         <div aria-hidden="true" className="h-0.5 bg-gold-accent" />
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={link.href}
+            data-menu={link.href}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.12 }}
-            className="grid h-[calc(100%-2px)] grid-cols-[264px_1fr]"
+            className="grid grid-cols-[264px_1fr]"
           >
             <Cover menu={menu} href={link.href} />
-            <div className="scroll-thin overflow-y-auto bg-surface p-4">
+            <div className="bg-surface p-4">
               <List />
             </div>
           </motion.div>

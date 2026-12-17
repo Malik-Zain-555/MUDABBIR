@@ -16,7 +16,7 @@
 export const mccUi = {
   pageTitle: "Micro-Credential Courses",
   pageIntro:
-    "Short, structured courses built on the Quran. Each course has clear learning outcomes, scheduled offerings and a credential when you finish.",
+    "Short, structured courses built on the Quran. Each course has clear learning outcomes, scheduled offerings and a certificate when you finish.",
   loading: "Loading…",
   emptyList: "No courses are open right now. Please check back soon.",
   openCourse: "View course",
@@ -31,9 +31,8 @@ export const mccUi = {
   creditHours: (n) => `${n} credit ${n === 1 ? "hour" : "hours"}`,
   free: "Free",
   fee: (amount) => `PKR ${amount.toLocaleString("en-US")}`,
-  nextOffering: "Next offering",
   noUpcoming: "No upcoming offering",
-  comingSoonTitle: "More courses are on the way",
+  moreCourses: "More courses are on the way.",
   comingSoonBody: "New courses will be added as Mudabbir covers more subjects.",
 
   cardsTitle: "About this course",

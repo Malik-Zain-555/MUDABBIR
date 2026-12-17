@@ -19,6 +19,13 @@ export const khutbaatUi = {
     "Lessons (duroos) and sermons (khutbaat) drafted by AI from the Quranic subjects on Mudabbir, then reviewed and approved by a scholar.",
   loading: "Loading…",
   emptyList: "No approved duroos or khutbaat yet.",
+  kindFilterLabel: "Filter by type",
+  kindFilters: [
+    { value: null, label: "All" },
+    { value: "Dars", label: "Dars" },
+    { value: "Khutbah", label: "Khutbah" },
+  ],
+  approvedBy: "Approved by",
   openKhutba: "Read",
   backToList: "All duroos & khutbaat",
   notFoundTitle: "Dars or khutbah not found",
@@ -212,13 +219,20 @@ export const khutbaat = [
 const resolve = (value) => Promise.resolve(structuredClone(value));
 const isApproved = (k) => k.approvalStatus === "APPROVED" && k.approvedBy != null && k.approvedAt != null;
 const subjectOf = (subjectId) => khutbaSubjects.find((s) => s.subjectId === subjectId) ?? null;
+const approverOf = (k) => scholars.find((u) => u.userId === k.approvedBy) ?? null;
 
-/** Approved duroos/khutbaat, newest approval first, each with its `subject`. */
+// The kind is the title's prefix: "Dars: Knowing the One God" -> "Dars" and
+// "Knowing the One God". Kind is null when a title has no known prefix.
+const KIND_PREFIX = /^(Dars|Khutbah):\s*/;
+export const khutbaKind = (title) => title.match(KIND_PREFIX)?.[1] ?? null;
+export const khutbaName = (title) => title.replace(KIND_PREFIX, "");
+
+/** Approved duroos/khutbaat, newest approval first, each with its `subject` and `approver`. */
 export function getKhutbaat() {
   const rows = khutbaat
     .filter(isApproved)
     .sort((a, b) => b.approvedAt.localeCompare(a.approvedAt))
-    .map((k) => ({ ...k, subject: subjectOf(k.subjectId) }));
+    .map((k) => ({ ...k, subject: subjectOf(k.subjectId), approver: approverOf(k) }));
   return resolve(rows);
 }
 
@@ -229,6 +243,6 @@ export function getKhutbaById(khutbaId) {
   return resolve({
     khutba,
     subject: subjectOf(khutba.subjectId),
-    approver: scholars.find((u) => u.userId === khutba.approvedBy) ?? null,
+    approver: approverOf(khutba),
   });
 }

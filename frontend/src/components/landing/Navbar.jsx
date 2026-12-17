@@ -5,7 +5,7 @@ import { navLinks, KHUTBAAT_PATH, MCC_PATH, QURAN_PATH, SUBJECTS_PATH } from "..
 import { ACCOUNT_PATH, accountText, authFromLocation } from "../../data/authData";
 import { clearAuth, getAuth } from "../../data/authApi";
 import { CoursesIcon, KhutbaatIcon, QuranIcon, SubjectsIcon } from "./NavIcons";
-import NavMenu, { PANEL_WIDTH } from "./NavMenus";
+import NavMenu from "./NavMenus";
 import { EASE } from "../ui/motion";
 import BrandLogo from "../ui/BrandLogo";
 
@@ -27,9 +27,6 @@ function activeHref() {
   return known ? path : QURAN_PATH;
 }
 
-// Keeps the hover panel off the screen edges.
-const PANEL_GUTTER = 16;
-
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-deep";
 
 // Open the popup in place; middle-click / new tab still follows the real link.
@@ -41,9 +38,12 @@ export default function Navbar({ onOpenAuth }) {
   const [compact, setCompact] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [panel, setPanel] = useState(null); // href of the quick link whose panel is open
-  const [panelPos, setPanelPos] = useState({ left: 0, caret: 0 }); // panel x in the header, pointer x in the panel
+  const [caret, setCaret] = useState(0); // pointer's distance from the panel's right edge
   const panelTimer = useRef(null);
   const headerRef = useRef(null);
+  const panelRef = useRef(null);
+  const tapOpens = useRef(false); // this touch should open the panel instead of following the link
+  const skipFocusOpen = useRef(false); // focus returned to a link by Esc must not reopen its panel
   const user = getAuth()?.user ?? null;
   const current = activeHref();
   const quickLinks = navLinks.filter((l) => l.type === "link" && NAV_ICONS[l.href]);
@@ -68,28 +68,88 @@ export default function Navbar({ onOpenAuth }) {
   // Never hide while a menu or panel is open.
   const tucked = hidden && !open && !menuOpen && !panel;
 
-  // Hover panel: opens quickly, closes after a short grace period so the
-  // pointer can travel from the link down into it. One shared panel is centred
-  // under the hovered link (clamped to the screen) and glides between links.
-  const showPanel = (href, el) => {
+  // Panel: opens on hover, focus or the first tap, and closes after a short
+  // grace period so the pointer can travel from the link down into it. The panel
+  // itself never moves: its right edge is the header content's right edge, and
+  // only the gold pointer glides between links. The links are right-aligned too,
+  // so the pointer's distance from that edge stays correct when the window resizes.
+  const openPanel = (href, item) => {
     clearTimeout(panelTimer.current);
-    panelTimer.current = setTimeout(() => {
-      const header = headerRef.current?.getBoundingClientRect();
-      const item = el?.getBoundingClientRect();
-      if (header && item) {
-        const centre = item.left + item.width / 2 - header.left;
-        const max = header.width - PANEL_WIDTH - PANEL_GUTTER;
-        const left = Math.max(PANEL_GUTTER, Math.min(centre - PANEL_WIDTH / 2, max));
-        setPanelPos({ left, caret: centre - left });
-      }
-      setPanel(href);
-    }, panel ? 40 : 90);
+    const edge = panelRef.current?.getBoundingClientRect().right;
+    const box = item.getBoundingClientRect();
+    if (edge) setCaret(edge - (box.left + box.width / 2));
+    setPanel(href);
+  };
+  const showPanel = (href, item) => {
+    clearTimeout(panelTimer.current);
+    panelTimer.current = setTimeout(() => openPanel(href, item), panel ? 40 : 90);
   };
   const keepPanel = () => clearTimeout(panelTimer.current);
   const hidePanel = () => {
     clearTimeout(panelTimer.current);
     panelTimer.current = setTimeout(() => setPanel(null), 160);
   };
+  const closePanel = () => {
+    clearTimeout(panelTimer.current);
+    setPanel(null);
+  };
+  const trigger = (href) => headerRef.current?.querySelector(`[data-quick-link="${href}"] a`);
+  const panelLinks = (href) => [...(panelRef.current?.querySelectorAll(`[data-menu="${href}"] a`) ?? [])];
+
+  // The panel comes after all the links in the DOM, so Tab (or the down arrow)
+  // is routed from a link into its own panel, and from there to the next link.
+  const onLinkKeyDown = (e, href) => {
+    if (e.key === "Escape") closePanel();
+    if (panel !== href || !((e.key === "Tab" && !e.shiftKey) || e.key === "ArrowDown")) return;
+    const first = panelLinks(href)[0];
+    if (!first) return;
+    e.preventDefault();
+    first.focus();
+  };
+  const onPanelKeyDown = (e) => {
+    if (e.key !== "Tab" || !panel) return;
+    const links = panelLinks(panel);
+    const next = quickLinks[quickLinks.findIndex((l) => l.href === panel) + 1];
+    let target = null;
+    if (e.shiftKey && e.target === links[0]) target = trigger(panel);
+    else if (!e.shiftKey && e.target === links.at(-1) && next) target = trigger(next.href);
+    if (!target) return;
+    e.preventDefault();
+    target.focus();
+  };
+
+  // Esc closes the panel however it was opened; so does a tap outside the header.
+  useEffect(() => {
+    if (!panel) return undefined;
+    const close = () => {
+      clearTimeout(panelTimer.current);
+      setPanel(null);
+    };
+    const onKey = (e) => {
+      if (e.key !== "Escape") return;
+      if (panelRef.current?.contains(document.activeElement)) {
+        skipFocusOpen.current = true;
+        headerRef.current?.querySelector(`[data-quick-link="${panel}"] a`)?.focus();
+        skipFocusOpen.current = false;
+      }
+      close();
+    };
+    const onDown = (e) => !headerRef.current?.contains(e.target) && close();
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown);
+    };
+  }, [panel]);
+
+  // Esc also closes the mobile menu.
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
   useEffect(() => () => clearTimeout(panelTimer.current), []);
 
   const openAuth = (mode) => {
@@ -111,6 +171,8 @@ export default function Navbar({ onOpenAuth }) {
         key={l.label}
         href={l.href}
         aria-current={active ? "page" : undefined}
+        aria-expanded={mobile ? undefined : panel === l.href}
+        aria-controls={mobile ? undefined : "nav-panel"}
         className={`group relative isolate flex flex-col items-center rounded-2xl px-3 text-center transition-colors ${focus} ${
           mobile ? "gap-2 py-4" : `w-24 gap-1.5 ${compact ? "py-1.5" : "py-2.5"}`
         }`}
@@ -202,11 +264,20 @@ export default function Navbar({ onOpenAuth }) {
             // Not positioned, so the panel anchors to the full-width header.
             <div
               key={l.label}
+              data-quick-link={l.href}
               onMouseEnter={(e) => showPanel(l.href, e.currentTarget)}
               onMouseLeave={hidePanel}
-              onFocus={(e) => showPanel(l.href, e.currentTarget)}
+              onFocus={(e) => !skipFocusOpen.current && showPanel(l.href, e.currentTarget)}
               onBlur={hidePanel}
-              onKeyDown={(e) => e.key === "Escape" && setPanel(null)}
+              onKeyDown={(e) => onLinkKeyDown(e, l.href)}
+              onPointerDown={(e) => (tapOpens.current = e.pointerType === "touch" && panel !== l.href)}
+              onClick={(e) => {
+                // Touch has no hover: the first tap opens the panel, the second follows the link.
+                if (!tapOpens.current) return;
+                tapOpens.current = false;
+                e.preventDefault();
+                openPanel(l.href, e.currentTarget);
+              }}
             >
               {quickLink(l)}
             </div>
@@ -226,25 +297,32 @@ export default function Navbar({ onOpenAuth }) {
                 className="pointer-events-none absolute inset-x-0 top-full z-40 h-screen bg-ink/40 backdrop-blur-[2px]"
               />
             )}
-            {panel && (
-              // One shared card; its pt-3 is a hoverable bridge from the link down into it.
-              <motion.div
-                key="nav-panel"
-                initial={{ opacity: 0, y: -8, left: panelPos.left }}
-                animate={{ opacity: 1, y: 0, left: panelPos.left }}
-                exit={{ opacity: 0, y: -6, transition: { duration: 0.12 } }}
-                transition={{ duration: 0.25, ease: EASE }}
-                className="absolute top-full z-50 pt-3"
-                onMouseEnter={keepPanel}
-                onMouseLeave={hidePanel}
-                onFocus={keepPanel}
-                onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && hidePanel()}
-                onKeyDown={(e) => e.key === "Escape" && setPanel(null)}
-              >
-                <NavMenu link={quickLinks.find((l) => l.href === panel)} caret={panelPos.caret} />
-              </motion.div>
-            )}
           </AnimatePresence>
+          {/* Same width and padding as the nav, so the panel's right edge lines up with its content. */}
+          <div className="pointer-events-none absolute inset-x-0 top-full z-50 mx-auto max-w-7xl px-4">
+            <div ref={panelRef} id="nav-panel" className="ml-auto w-[760px]">
+              <AnimatePresence>
+                {panel && (
+                  // One shared card; its pt-3 is a hoverable bridge from the link down into it.
+                  <motion.div
+                    key="nav-panel"
+                    initial={{ opacity: 0, y: -8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6, transition: { duration: 0.12 } }}
+                    transition={{ duration: 0.25, ease: EASE }}
+                    className="pointer-events-auto pt-3"
+                    onMouseEnter={keepPanel}
+                    onMouseLeave={hidePanel}
+                    onFocus={keepPanel}
+                    onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && hidePanel()}
+                    onKeyDown={onPanelKeyDown}
+                  >
+                    <NavMenu link={quickLinks.find((l) => l.href === panel)} caret={caret} />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
         </div>
         {authLinks.length > 0 && (
           <div className="hidden items-center gap-2 border-l border-emerald-deep/10 pl-4 lg:flex">{authLinks.map(authLink)}</div>

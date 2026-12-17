@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Check, Printer, Share2, Volume2 } from "lucide-react";
 import { khutbaatUi } from "../../data/khutbaatData";
 import ComingSoon from "../landing/ComingSoon";
+import { printKhutba } from "./printKhutba";
 
 const btn =
   "inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-deep";
@@ -10,8 +11,8 @@ const active = `${btn} border-emerald-deep/20 bg-surface text-emerald-deep shado
 
 // Audio · PDF · Share. KHUTBAAT has no audio or PDF column in v5, so Audio is
 // "coming soon" and PDF is the browser's print dialog (see @media print in
-// khutbaat.css).
-export default function KhutbaActions({ title }) {
+// khutbaat.css). autoPrint: opened from a card's PDF button, so print at once.
+export default function KhutbaActions({ title, autoPrint = false }) {
   const [toast, setToast] = useState(null);
 
   useEffect(() => {
@@ -20,13 +21,26 @@ export default function KhutbaActions({ title }) {
     return () => clearTimeout(t);
   }, [toast]);
 
-  const printPdf = () => {
-    // The browser uses document.title as the suggested PDF file name.
-    const previous = document.title;
-    document.title = title;
-    window.addEventListener("afterprint", () => (document.title = previous), { once: true });
-    window.print();
-  };
+  useEffect(() => {
+    if (!autoPrint) return undefined;
+    let timer;
+    let cancelled = false;
+    // Wait for the fonts, then for the banner's entrance animation.
+    document.fonts.ready.then(() => {
+      if (cancelled) return;
+      timer = setTimeout(() => {
+        // Drop ?print=1 so a refresh or a shared link doesn't print again.
+        const url = new URL(window.location.href);
+        url.searchParams.delete("print");
+        window.history.replaceState(window.history.state, "", url);
+        printKhutba(title);
+      }, 1000);
+    });
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [autoPrint, title]);
 
   const share = async () => {
     const url = window.location.href;
@@ -55,7 +69,7 @@ export default function KhutbaActions({ title }) {
         </button>
         <ComingSoon />
       </span>
-      <button type="button" onClick={printPdf} className={active}>
+      <button type="button" onClick={() => printKhutba(title)} className={active}>
         <Printer className="h-4 w-4" aria-hidden="true" />
         {khutbaatUi.pdf}
       </button>

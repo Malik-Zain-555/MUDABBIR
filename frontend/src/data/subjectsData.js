@@ -470,7 +470,8 @@ export const ayatQuestions = [
 
 const resolve = (value) => Promise.resolve(structuredClone(value));
 const isApproved = (row) => row.approvedBy != null && row.approvedAt != null;
-const approvedCount = (subjectId) =>
+/** Approved ayaat linked to a subject (the count on the cards and in the navbar). */
+export const approvedCount = (subjectId) =>
   subjectAyaat.filter((r) => r.subjectId === subjectId && isApproved(r)).length;
 
 export function getSubjectsCategories() {

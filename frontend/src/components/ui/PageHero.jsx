@@ -11,6 +11,7 @@ import { fadeUp, heroContainer } from "./motion";
 //   children  extra row (chips, buttons) under the intro
 //   backHref / backLabel   "← back" link at the top
 //   center    centre the text (detail banners)
+//   compact   about a third less vertical padding (list pages)
 //   width     max-width class of the inner container
 //   className / backClassName   extra classes (print hooks such as khutbaat-banner)
 export default function PageHero({
@@ -22,6 +23,7 @@ export default function PageHero({
   backHref,
   backLabel,
   center = false,
+  compact = false,
   width = "max-w-6xl",
   className = "",
   backClassName = "",
@@ -38,7 +40,7 @@ export default function PageHero({
         variants={heroContainer}
         initial="hidden"
         animate="show"
-        className={`relative mx-auto flex ${width} flex-col ${align} px-4 pb-14 pt-8 sm:pb-20 sm:pt-12`}
+        className={`relative mx-auto flex ${width} flex-col ${align} px-4 ${compact ? "pb-10 pt-5 sm:pb-14 sm:pt-8" : "pb-14 pt-8 sm:pb-20 sm:pt-12"}`}
       >
         {backHref && (
           <motion.a
@@ -66,7 +68,7 @@ export default function PageHero({
         )}
         <motion.h1
           variants={fadeUp}
-          className={`${arabic ? "mt-3 text-xl font-semibold text-white/90 sm:text-2xl" : "mt-5 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl"} max-w-3xl text-balance`}
+          className={`${arabic ? "mt-3 text-xl font-semibold text-white/90 sm:text-2xl" : `${eyebrow ? "mt-5 " : ""}text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl`} max-w-3xl text-balance`}
         >
           {title}
         </motion.h1>

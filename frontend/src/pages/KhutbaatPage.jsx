@@ -11,7 +11,7 @@ import KhutbaSummary from "../components/khutbaat/KhutbaSummary";
 import { getKhutbaById, getKhutbaat, khutbaatUi } from "../data/khutbaatData";
 
 // /khutbaat              -> list of approved duroos/khutbaat
-// /khutbaat?khutbaId=1   -> reading view
+// /khutbaat?khutbaId=1   -> reading view (&print=1 also opens the print dialog)
 function readKhutbaId() {
   const raw = new URLSearchParams(window.location.search).get("khutbaId");
   if (raw === null) return null;
@@ -52,6 +52,7 @@ function ListView() {
 }
 
 function ReadingView({ khutbaId }) {
+  const [autoPrint] = useState(() => new URLSearchParams(window.location.search).get("print") === "1");
   const [state, setState] = useState({ status: "loading" });
 
   useEffect(() => {
@@ -72,7 +73,7 @@ function ReadingView({ khutbaId }) {
     <article>
       <KhutbaBanner khutba={khutba} subject={subject} />
       <div className="mx-auto flex max-w-4xl flex-col gap-8 px-4 py-8 sm:py-10">
-        <KhutbaActions title={khutba.title} />
+        <KhutbaActions title={khutba.title} autoPrint={autoPrint} />
         <KhutbaIntro khutba={khutba} />
         <KhutbaOutline khutba={khutba} subject={subject} />
         <KhutbaSummary summary={khutba.khutbaSummary} approver={approver} />

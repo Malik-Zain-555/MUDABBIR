@@ -15,3 +15,10 @@ export const chip = "inline-flex items-center gap-1 rounded-full bg-sage-tint px
 // Gold "AI" badge.
 export const aiBadge =
   "inline-flex items-center gap-1 rounded-full border border-gold-accent/50 bg-gold-accent/15 px-2.5 py-0.5 text-xs font-bold text-emerald-deep";
+
+// Card that is clickable as a whole without nesting links: the title's link
+// (cardLink) stretches over the card, and the card shows its focus ring. Any
+// other button or link inside the card needs `relative z-10` to sit above it.
+export const linkCard =
+  "group relative flex h-full flex-col overflow-hidden rounded-3xl border border-emerald-deep/10 bg-surface p-6 shadow-sm hover:border-gold-accent/50 has-[[data-card-link]:focus-visible]:outline-2 has-[[data-card-link]:focus-visible]:outline-offset-2 has-[[data-card-link]:focus-visible]:outline-emerald-deep";
+export const cardLink = "outline-none after:absolute after:inset-0 after:content-['']";
