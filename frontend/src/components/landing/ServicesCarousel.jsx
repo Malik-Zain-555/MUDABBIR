@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { services, QURAN_PATH } from "../../data/landingData";
 import ComingSoon from "./ComingSoon";
 import { HeroBackdrop, HeroCredits, HeroPhotoStack } from "./HeroPhotos";
@@ -50,11 +50,12 @@ function Arrow({ dir, onClick }) {
 // Landing hero: a full-width carousel, one slide per service.
 export default function ServicesCarousel() {
   const [[i, dir], setState] = useState([0, 1]);
-  const [paused, setPaused] = useState(false);
-  const reduceMotion = useReducedMotion();
+  // Autoplay runs until the visitor presses pause. It starts paused only for
+  // people who asked their system for reduced motion; play still works for them.
+  const [paused, setPaused] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const n = services.length;
   const s = services[i];
-  const autoplay = !paused && !reduceMotion;
+  const autoplay = !paused;
 
   const go = useCallback((d) => setState(([cur]) => [(cur + d + n) % n, d]), [n]);
 
@@ -68,7 +69,7 @@ export default function ServicesCarousel() {
     );
   }, []);
 
-  // Advance on a timer; pause while hovered or focused, and in background tabs.
+  // Advance on a timer; skip the step while the tab is in the background.
   useEffect(() => {
     if (!autoplay) return;
     const t = setTimeout(() => {
@@ -86,10 +87,6 @@ export default function ServicesCarousel() {
     <section
       aria-roledescription="carousel"
       aria-label="Mudabbir services"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setPaused(false)}
       onKeyDown={onKeyDown}
       className="bg-islamic-pattern relative overflow-hidden text-white"
     >
@@ -204,6 +201,14 @@ export default function ServicesCarousel() {
             </button>
           ))}
         </div>
+        <button
+          type="button"
+          onClick={() => setPaused((p) => !p)}
+          aria-label={paused ? "Play slideshow" : "Pause slideshow"}
+          className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/20 text-white backdrop-blur-sm transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          {paused ? <Play className="h-3.5 w-3.5" aria-hidden="true" /> : <Pause className="h-3.5 w-3.5" aria-hidden="true" />}
+        </button>
         <div className="sm:hidden">
           <Arrow dir="right" onClick={() => go(1)} />
         </div>
