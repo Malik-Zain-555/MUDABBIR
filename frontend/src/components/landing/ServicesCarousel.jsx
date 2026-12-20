@@ -1,33 +1,33 @@
 import { useCallback, useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { services, QURAN_PATH } from "../../data/landingData";
 import ComingSoon from "./ComingSoon";
 import { HeroBackdrop, HeroCredits, HeroPhotoStack } from "./HeroPhotos";
 import { EASE } from "../ui/motion";
 
-const AUTOPLAY_MS = 8000;
+const AUTOPLAY_MS = 5000;
 
 // Text column: each line arrives in turn whenever the slide changes.
 const textGroup = {
   enter: {},
-  center: { transition: { staggerChildren: 0.09, delayChildren: 0.1 } },
-  exit: { transition: { staggerChildren: 0.03, staggerDirection: -1 } },
+  center: { transition: { staggerChildren: 0.05, delayChildren: 0.03 } },
+  exit: { transition: { staggerChildren: 0.02, staggerDirection: -1 } },
 };
 const line = {
-  enter: { opacity: 0, y: 22 },
-  center: { opacity: 1, y: 0, transition: { duration: 0.55, ease: EASE } },
-  exit: { opacity: 0, y: -12, transition: { duration: 0.2, ease: EASE } },
+  enter: { opacity: 0, y: 18 },
+  center: { opacity: 1, y: 0, transition: { duration: 0.4, ease: EASE } },
+  exit: { opacity: 0, y: -10, transition: { duration: 0.15, ease: EASE } },
 };
 const word = {
   enter: { opacity: 0, y: "0.6em" },
-  center: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE } },
-  exit: { opacity: 0, transition: { duration: 0.15 } },
+  center: { opacity: 1, y: 0, transition: { duration: 0.38, ease: EASE } },
+  exit: { opacity: 0, transition: { duration: 0.12 } },
 };
 const visual = {
   enter: (dir) => ({ opacity: 0, x: dir * 70 }),
-  center: { opacity: 1, x: 0, transition: { duration: 0.6, ease: EASE } },
-  exit: (dir) => ({ opacity: 0, x: dir * -50, transition: { duration: 0.25, ease: EASE } }),
+  center: { opacity: 1, x: 0, transition: { duration: 0.45, ease: EASE } },
+  exit: (dir) => ({ opacity: 0, x: dir * -50, transition: { duration: 0.18, ease: EASE } }),
 };
 
 // Where the soft gold glow sits behind each slide, so every change feels like a new scene.
@@ -50,15 +50,26 @@ function Arrow({ dir, onClick }) {
 // Landing hero: a full-width carousel, one slide per service.
 export default function ServicesCarousel() {
   const [[i, dir], setState] = useState([0, 1]);
-  const [paused, setPaused] = useState(false);
-  const reduceMotion = useReducedMotion();
+  // Autoplay runs until the visitor presses pause. It starts paused only for
+  // people who asked their system for reduced motion; play still works for them.
+  const [paused, setPaused] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const n = services.length;
   const s = services[i];
-  const autoplay = !paused && !reduceMotion;
+  const autoplay = !paused;
 
   const go = useCallback((d) => setState(([cur]) => [(cur + d + n) % n, d]), [n]);
 
-  // Advance on a timer; pause while hovered or focused, and in background tabs.
+  // Fetch every slide's photos once, so a slide never waits for its images
+  // (photos only appear after they load).
+  useEffect(() => {
+    services.forEach(({ photos }) =>
+      [photos?.background, ...(photos?.frames ?? [])].forEach((p) => {
+        if (p?.src) new Image().src = p.src;
+      }),
+    );
+  }, []);
+
+  // Advance on a timer; skip the step while the tab is in the background.
   useEffect(() => {
     if (!autoplay) return;
     const t = setTimeout(() => {
@@ -76,10 +87,6 @@ export default function ServicesCarousel() {
     <section
       aria-roledescription="carousel"
       aria-label="Mudabbir services"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setPaused(false)}
       onKeyDown={onKeyDown}
       className="bg-islamic-pattern relative overflow-hidden text-white"
     >
@@ -87,7 +94,7 @@ export default function ServicesCarousel() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         animate={{ backgroundPosition: GLOWS[i % GLOWS.length] }}
-        transition={{ duration: 1.2, ease: EASE }}
+        transition={{ duration: 0.8, ease: EASE }}
         style={{
           backgroundImage: "radial-gradient(circle, color-mix(in oklab, var(--color-gold-accent) 18%, transparent), transparent 45%)",
           backgroundSize: "200% 200%",
@@ -194,6 +201,14 @@ export default function ServicesCarousel() {
             </button>
           ))}
         </div>
+        <button
+          type="button"
+          onClick={() => setPaused((p) => !p)}
+          aria-label={paused ? "Play slideshow" : "Pause slideshow"}
+          className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/20 text-white backdrop-blur-sm transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          {paused ? <Play className="h-3.5 w-3.5" aria-hidden="true" /> : <Pause className="h-3.5 w-3.5" aria-hidden="true" />}
+        </button>
         <div className="sm:hidden">
           <Arrow dir="right" onClick={() => go(1)} />
         </div>
