@@ -26,8 +26,8 @@ export function HeroBackdrop({ photo }) {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 isolate"
       initial={{ opacity: 0 }}
-      animate={{ opacity: state === "ok" ? 1 : 0, transition: { duration: 0.9, ease: EASE } }}
-      exit={{ opacity: 0, transition: { duration: 0.4 } }}
+      animate={{ opacity: state === "ok" ? 1 : 0, transition: { duration: 0.6, ease: EASE } }}
+      exit={{ opacity: 0, transition: { duration: 0.3 } }}
     >
       <div className="bg-islamic-pattern absolute inset-0" />
       <img src={photo.src} alt="" decoding="async" {...handlers} className="h-full w-full object-cover opacity-50 mix-blend-luminosity" />
@@ -45,7 +45,7 @@ function PhotoPanel({ photo }) {
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={ok ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-      transition={{ delay: 0.1, duration: 0.7, ease: EASE }}
+      transition={{ delay: 0.05, duration: 0.5, ease: EASE }}
       className="absolute inset-y-0 right-0 w-[80%] overflow-hidden rounded-[2rem] shadow-2xl shadow-black/30 ring-1 ring-white/15"
     >
       <motion.img
@@ -55,7 +55,7 @@ function PhotoPanel({ photo }) {
         {...handlers}
         initial={{ scale: 1.08 }}
         animate={ok ? { scale: 1 } : { scale: 1.08 }}
-        transition={{ duration: 8, ease: "easeOut" }}
+        transition={{ duration: 6, ease: "easeOut" }}
         className="h-full w-full object-cover"
       />
       <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-emerald-deep/70 via-transparent to-transparent" />
@@ -72,7 +72,7 @@ function PhotoBadge({ photo }) {
     <motion.div
       initial={{ opacity: 0, scale: 0.6 }}
       animate={state === "ok" ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.6 }}
-      transition={{ delay: 0.35, duration: 0.6, ease: EASE }}
+      transition={{ delay: 0.18, duration: 0.45, ease: EASE }}
       className="absolute bottom-10 left-0 z-10 h-36 w-36 overflow-hidden rounded-full border-4 border-surface shadow-xl shadow-black/30 ring-2 ring-gold-accent/60 lg:h-44 lg:w-44"
     >
       <img src={photo.src} alt={photo.alt ?? ""} decoding="async" {...handlers} className="h-full w-full object-cover" />

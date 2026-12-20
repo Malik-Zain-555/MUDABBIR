@@ -6,28 +6,28 @@ import ComingSoon from "./ComingSoon";
 import { HeroBackdrop, HeroCredits, HeroPhotoStack } from "./HeroPhotos";
 import { EASE } from "../ui/motion";
 
-const AUTOPLAY_MS = 8000;
+const AUTOPLAY_MS = 5000;
 
 // Text column: each line arrives in turn whenever the slide changes.
 const textGroup = {
   enter: {},
-  center: { transition: { staggerChildren: 0.09, delayChildren: 0.1 } },
-  exit: { transition: { staggerChildren: 0.03, staggerDirection: -1 } },
+  center: { transition: { staggerChildren: 0.05, delayChildren: 0.03 } },
+  exit: { transition: { staggerChildren: 0.02, staggerDirection: -1 } },
 };
 const line = {
-  enter: { opacity: 0, y: 22 },
-  center: { opacity: 1, y: 0, transition: { duration: 0.55, ease: EASE } },
-  exit: { opacity: 0, y: -12, transition: { duration: 0.2, ease: EASE } },
+  enter: { opacity: 0, y: 18 },
+  center: { opacity: 1, y: 0, transition: { duration: 0.4, ease: EASE } },
+  exit: { opacity: 0, y: -10, transition: { duration: 0.15, ease: EASE } },
 };
 const word = {
   enter: { opacity: 0, y: "0.6em" },
-  center: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE } },
-  exit: { opacity: 0, transition: { duration: 0.15 } },
+  center: { opacity: 1, y: 0, transition: { duration: 0.38, ease: EASE } },
+  exit: { opacity: 0, transition: { duration: 0.12 } },
 };
 const visual = {
   enter: (dir) => ({ opacity: 0, x: dir * 70 }),
-  center: { opacity: 1, x: 0, transition: { duration: 0.6, ease: EASE } },
-  exit: (dir) => ({ opacity: 0, x: dir * -50, transition: { duration: 0.25, ease: EASE } }),
+  center: { opacity: 1, x: 0, transition: { duration: 0.45, ease: EASE } },
+  exit: (dir) => ({ opacity: 0, x: dir * -50, transition: { duration: 0.18, ease: EASE } }),
 };
 
 // Where the soft gold glow sits behind each slide, so every change feels like a new scene.
@@ -58,6 +58,16 @@ export default function ServicesCarousel() {
 
   const go = useCallback((d) => setState(([cur]) => [(cur + d + n) % n, d]), [n]);
 
+  // Fetch every slide's photos once, so a slide never waits for its images
+  // (photos only appear after they load).
+  useEffect(() => {
+    services.forEach(({ photos }) =>
+      [photos?.background, ...(photos?.frames ?? [])].forEach((p) => {
+        if (p?.src) new Image().src = p.src;
+      }),
+    );
+  }, []);
+
   // Advance on a timer; pause while hovered or focused, and in background tabs.
   useEffect(() => {
     if (!autoplay) return;
@@ -87,7 +97,7 @@ export default function ServicesCarousel() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         animate={{ backgroundPosition: GLOWS[i % GLOWS.length] }}
-        transition={{ duration: 1.2, ease: EASE }}
+        transition={{ duration: 0.8, ease: EASE }}
         style={{
           backgroundImage: "radial-gradient(circle, color-mix(in oklab, var(--color-gold-accent) 18%, transparent), transparent 45%)",
           backgroundSize: "200% 200%",
