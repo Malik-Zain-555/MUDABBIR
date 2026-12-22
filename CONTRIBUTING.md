@@ -85,9 +85,10 @@ Inside Claude Code, set `/model` → Sonnet and `/effort` → medium, and start 
 ## 5. Branching, design system and PR rules
 
 - **Branch** from the latest `main`, named `<issue-number>-short-name` (e.g. `9-team-page-scaffold`). Never push to `main` (it deploys to Render).
-- **Design system:** use the Tailwind v4 `@theme` tokens (`bg-emerald-deep`, `bg-alabaster`, `text-gold-accent`, `font-arabic`, ...) and the shared components (`<PageShell>`, `<PageHero>`, `<RevealOnScroll>`) described in [`CLAUDE.md`](CLAUDE.md), so your pages match the rest of the app. No raw hex colours or font-family strings in JSX.
+- **Design system:** use the Tailwind v4 `@theme` tokens (`bg-emerald-deep`, `bg-alabaster`, `text-gold-accent`, `font-arabic`, ...) and the shared components (`<PageShell>`, `<PageHero>`, `<RevealOnScroll>`) described in [`DESIGN.md`](DESIGN.md), so your pages match the rest of the app. No raw hex colours or font-family strings in JSX.
 - **Ehtisham (#6, #7, #8):** put FastAPI endpoints under `# --- AUTH ROUTES ---` in `backend/main.py`.
 - **Waleed (#9–#13):** work strictly in order starting with #9, and put FastAPI endpoints under `# --- TEAM ROUTES ---` in `backend/main.py`.
 - **Database changes:** a new numbered `.sql` file in `database/` (`05_...` onwards). Never edit `00`–`04`.
 - **Commits:** conventional prefixes (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`), no AI attribution lines.
+- **Progress:** add a row to the change log in [`PROGRESS.md`](PROGRESS.md) in the same PR.
 - **PR:** open it with `gh pr create` using the PR template, with `Closes #<issue-number>` and desktop + mobile screenshots for UI changes. Then **stop**: never run `gh pr merge` or use `--admin`. Malik-Zain-555 reviews and squash-merges into `main`.
