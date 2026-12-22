@@ -26,6 +26,34 @@
   }
 }
 
+/* Colour themes (see src/theme.js). Each swaps the brand tokens, so every
+   utility built on them follows. Gold, white and the page background stay.
+   Also used on single elements (the theme menu's swatches). */
+[data-theme="green"] {
+  --color-emerald-deep: #0a3629;
+  --color-emerald-rich: #14533e;
+  --color-sage-tint: #eaf2ee;
+  --color-ink: #14221c;
+}
+[data-theme="blue"] {
+  --color-emerald-deep: #0b2a4a;
+  --color-emerald-rich: #17497a;
+  --color-sage-tint: #e8eff7;
+  --color-ink: #121c27;
+}
+[data-theme="purple"] {
+  --color-emerald-deep: #2e1440;
+  --color-emerald-rich: #4b2468;
+  --color-sage-tint: #f1eaf6;
+  --color-ink: #1e1626;
+}
+[data-theme="brown"] {
+  --color-emerald-deep: #3b2416;
+  --color-emerald-rich: #5c3a22;
+  --color-sage-tint: #f4ede5;
+  --color-ink: #231a14;
+}
+
 @layer base {
   body {
     @apply bg-alabaster font-sans text-ink antialiased;
@@ -48,7 +76,7 @@
   background-color: var(--color-emerald-deep);
   background-image:
     radial-gradient(ellipse 60% 70% at 85% 0%, rgb(200 157 84 / 0.22), transparent 70%),
-    radial-gradient(ellipse 50% 60% at 0% 100%, rgb(20 83 62 / 0.9), transparent 70%),
+    radial-gradient(ellipse 50% 60% at 0% 100%, color-mix(in srgb, var(--color-emerald-rich) 90%, transparent), transparent 70%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.07' stroke-width='1'%3E%3Cpath d='M32 8 56 32 32 56 8 32Z'/%3E%3Crect x='15' y='15' width='34' height='34'/%3E%3Ccircle cx='32' cy='32' r='7'/%3E%3Cpath d='M0 0 15 15M64 0 49 15M0 64 15 49M64 64 49 49'/%3E%3C/g%3E%3C/svg%3E");
   background-size: auto, auto, 64px 64px;
 }

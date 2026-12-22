@@ -4,6 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0A3629" />
+    <script>
+      // Saved colour theme (src/theme.js), applied before the first paint.
+      try {
+        var t = localStorage.getItem("mudabbir:v1:theme");
+        if (t) document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
     <meta name="description" content="Mudabbir: Subject Specific Study of Quran al-Hakeem" />
     <link rel="icon" type="image/png" href="/brand/favicon.png" />
     <title>Mudabbir</title>

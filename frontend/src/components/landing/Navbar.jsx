@@ -8,6 +8,7 @@ import { CoursesIcon, KhutbaatIcon, QuranIcon, SubjectsIcon } from "./NavIcons";
 import NavMenu from "./NavMenus";
 import { EASE } from "../ui/motion";
 import BrandLogo from "../ui/BrandLogo";
+import ThemeSwitcher from "../ui/ThemeSwitcher";
 
 // Quick-link icon per page. Home is reached through the logo, so it has no tile.
 // To add a quick link: add it to navLinks (landingData) and give it an icon here.
@@ -324,12 +325,13 @@ export default function Navbar({ onOpenAuth }) {
             </div>
           </div>
         </div>
+        <ThemeSwitcher className="ml-auto lg:ml-3" />
         {authLinks.length > 0 && (
           <div className="hidden items-center gap-2 border-l border-emerald-deep/10 pl-4 lg:flex">{authLinks.map(authLink)}</div>
         )}
 
         {user ? (
-          <div className="relative ml-auto lg:ml-1">
+          <div className="relative ml-1">
             <button
               type="button"
               className={`flex h-10 w-10 items-center justify-center rounded-full bg-emerald-deep text-sm font-extrabold uppercase text-gold-accent shadow-md shadow-emerald-deep/20 transition hover:bg-emerald-rich ${focus}`}
@@ -377,7 +379,7 @@ export default function Navbar({ onOpenAuth }) {
         ) : (
           <button
             type="button"
-            className={`ml-auto flex h-10 w-10 items-center justify-center rounded-full border border-emerald-deep/15 text-emerald-deep transition hover:bg-sage-tint lg:hidden ${focus}`}
+            className={`flex h-10 w-10 items-center justify-center rounded-full border border-emerald-deep/15 text-emerald-deep transition hover:bg-sage-tint lg:hidden ${focus}`}
             aria-label="Log in"
             onClick={() => openAuth("login")}
           >
