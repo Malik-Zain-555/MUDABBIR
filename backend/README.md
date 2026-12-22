@@ -1,6 +1,6 @@
 # Mudabbir backend
 
-FastAPI app in `main.py`, talking to Oracle through `oracledb`. See the root `CLAUDE.md` for setup.
+FastAPI app in `main.py`, talking to Oracle through `oracledb`. See the root [`README.md`](../README.md) for setup.
 
 ## Why the Quran reader doesn't call this API
 

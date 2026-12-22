@@ -4,7 +4,7 @@
    Mudabbir design tokens (Tailwind v4). Each token becomes utilities:
    --color-emerald-deep -> bg-emerald-deep, text-emerald-deep, border-emerald-deep/10 ...
    --font-arabic        -> font-arabic
-   Documented in CLAUDE.md ("Design system"). Do not use raw hex values in JSX.
+   Documented in DESIGN.md. Do not use raw hex values in JSX.
    --------------------------------------------------------------------------- */
 @theme {
   --color-emerald-deep: #0a3629; /* brand, primary buttons, headings, hero backgrounds */

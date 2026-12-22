@@ -10,6 +10,18 @@ Mudabbir is a web platform for studying the Quran by subject. The **Quran reader
 
 Live site: https://mudabbir.onrender.com (deploys from `main`). The reader loads the Quran from static files on the frontend host, so it opens instantly even when the free Render backend is asleep.
 
+## Project documents
+
+| File | What it covers |
+|---|---|
+| [`PROJECT.md`](PROJECT.md) | What Mudabbir is, why, scope, architecture and folder structure |
+| [`PROGRESS.md`](PROGRESS.md) | Status, next steps and change log |
+| [`DESIGN.md`](DESIGN.md) | Design system and UI rules |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | New-laptop setup and PR rules |
+| [`database/README.md`](database/README.md) | Database setup, tables and conventions |
+| [`docs/README.md`](docs/README.md) | Index of diagrams, templates and research |
+| [`CLAUDE.md`](CLAUDE.md) | Instructions for Claude Code |
+
 ---
 
 ## Architecture
@@ -24,7 +36,7 @@ MUDABBIR/
 
 | Part | What it does | Key files |
 |---|---|---|
-| **frontend/** | `src/App.jsx` chooses the page from `window.location.pathname`: `/` shows `pages/LandingPage.jsx`, `/subjects`, `/mcc` and `/khutbaat` show their pages, and any other path shows `pages/QuranReader.jsx` (Surah and Parah modes, verse and Mushaf views, deep links such as `?surah=2` or `?parah=30`). The reader reads the Quran from static JSON in `public/quran/` (see below), not from the API. New pages go in `src/pages/`, components in `src/components/<area>/`, static/mock data in `src/data/`, and CSS in `src/styles/`. The API base URL for other calls comes from `VITE_API_URL`. | `src/App.jsx`, `src/pages/*`, `src/components/reader/*`, `public/quran/` |
+| **frontend/** | `src/App.jsx` chooses the page from `window.location.pathname`: `/` shows `pages/LandingPage.jsx`, `/subjects`, `/mcc`, `/khutbaat` and `/account` show their pages, `/login`, `/signup` and the other auth paths open the login popup, and any other path shows `pages/QuranReader.jsx` (Surah and Parah modes, verse and Mushaf views, deep links such as `?surah=2` or `?parah=30`). The reader reads the Quran from static JSON in `public/quran/` (see below), not from the API. New pages go in `src/pages/`, components in `src/components/<area>/`, static/mock data in `src/data/`, and CSS in `src/styles/`. The API base URL for other calls comes from `VITE_API_URL`. | `src/App.jsx`, `src/pages/*`, `src/components/reader/*`, `public/quran/` |
 | **backend/** | REST API under `/api/...`. `GET /api/all` returns all surahs and ayaat (cached in memory and loaded at startup), `GET /api/sur/{n}/translations` returns Urdu/English, and `GET /api/health` is a ping route that doesn't touch the database. Responses are gzipped. `export_quran_static.py` copies the Quran routes into the frontend's static files. Routes are grouped in `main.py` under `# --- QURAN ROUTES ---`, `# --- AUTH ROUTES ---` and `# --- TEAM ROUTES ---`. It connects to local Oracle when `WALLET_DIR` is empty and to the Oracle Cloud wallet when it's set. | `main.py`, `export_quran_static.py`, [`backend/README.md`](backend/README.md) |
 | **database/** | v5 schema: **21 tables in 7 modules**, matching `docs/design-diagrams/Mudabbir - Logical Design.docx` and `5. ERD.png`, plus `TEAM_MEMBERS` and `EMAIL_VERIFICATION` from the `03`/`04` migrations (23 tables, 36 FK constraints). | `00_setup.sql`, `01_quran_core.sql`, `load_quran.py`, `02_mudabbir_schema_v5.sql`, `03_*`, `04_auth_verification.sql`, [`database/README.md`](database/README.md) |
 | **docs/** | Reference only: design diagrams, Logical Design, UI v1 sketches, subject spreadsheets. | |
