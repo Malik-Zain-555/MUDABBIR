@@ -21,6 +21,10 @@ export const codevora = {
   heroCta: "Get in touch",
   learnMore: "Learn more",
   talkCta: "Let's talk",
+  talkTitle: "How would you like to reach us?",
+  callLabel: "Call",
+  emailLabel: "Email",
+  closeLabel: "Close",
   nav: [
     { id: "services", label: "Services" },
     { id: "team", label: "Team" },

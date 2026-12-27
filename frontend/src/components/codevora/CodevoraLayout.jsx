@@ -4,6 +4,7 @@ import { MapPin, Navigation } from "lucide-react";
 import Background from "./Background";
 import { CODEVORA_PATH, codevora } from "../../data/codevoraData";
 import { ContactLinks } from "./TeamCards";
+import TalkButton from "./TalkButton";
 import { button, focus, heading, wrap } from "./styles";
 
 // Header and footer of the company pages. Standalone: it does not use PageShell
@@ -53,8 +54,7 @@ export default function CodevoraLayout({ title, children }) {
       <footer id="contact" className="scroll-mt-24 border-t border-[#d6e6fb] bg-[#eaf3fe]">
         <div className={`${wrap} flex flex-wrap items-center justify-between gap-6 border-b border-[#d6e6fb] py-12`}>
           <h2 className={`${heading} max-w-md`}>{codevora.ctaTitle}</h2>
-          {/* Writes to the team lead. */}
-          <a href={`mailto:${team[0].email}`} className={button}>{codevora.talkCta}</a>
+          <TalkButton />
         </div>
 
         <div className={`${wrap} grid gap-10 py-12 lg:grid-cols-[2.2fr_1fr]`}>
