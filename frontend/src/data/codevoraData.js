@@ -11,11 +11,19 @@ export const codevora = {
     "We help businesses, startups and organisations turn their ideas into modern, reliable and easy-to-use digital products.",
   heroLabel: "Software company",
   heroTitle: "Your ideas, built into",
+  // One photo per service, from StockSnap (CC0, no attribution needed).
+  photos: {
+    web: { src: "/company/web.jpg", alt: "Program code on a laptop screen" },
+    mobile: { src: "/company/mobile.jpg", alt: "Hands using a smartphone" },
+    ai: { src: "/company/ai.jpg", alt: "A humanoid robot holding a tablet" },
+    db: { src: "/company/db.jpg", alt: "A woman with a laptop beside server racks" },
+  },
   // One per hero picture: the headline word and the label under the picture.
   heroSlides: [
     { id: "web", word: "websites", caption: "Web development" },
     { id: "mobile", word: "mobile apps", caption: "Mobile apps" },
     { id: "ai", word: "AI solutions", caption: "AI solutions" },
+    { id: "db", word: "databases", caption: "Database design and handling" },
   ],
   heroCta: "Get in touch",
   learnMore: "Learn more",
@@ -105,12 +113,17 @@ export const codevora = {
     {
       id: "mudabbir",
       name: "Mudabbir",
-      fullName: "Subject Specific Study of Quran al-Hakeem",
+      fullName: "Subject-Specific Study of the Quran al-Hakeem",
       emblem: "/brand/mudabbir-emblem.png",
       summary:
-        "A web platform for studying the Quran by subject. A learner picks a subject, reads the ayaat about it and can take a short course on it.",
+        "A web-based Quranic learning platform that enables learners to explore the Quran through different subjects, study relevant Ayaat with Urdu and English translations, and follow structured, subject-based learning courses.",
       tags: ["Final-year project", "Riphah International University"],
-      highlights: ["Quran reader with Urdu and English", "Study by the articles of faith", "Email and Google accounts"],
+      highlights: [
+        "Explore Quranic subjects and study related Ayaat",
+        "Read the Quran with Urdu and English translations",
+        "Learn through structured courses based on various topics",
+        "Secure authentication through email and Google accounts",
+      ],
       supervisor: {
         name: "Dr Muhammad Sajid Qureshi",
         title: "Assistant Professor (Computer Science)",
@@ -145,7 +158,11 @@ export const codevora = {
 
   ctaTitle: "Ready to work with us?",
 
-  // Fill in email and phone when ready; empty values are not shown.
   contactTitle: "Contact us",
-  contact: { location: "Islamabad, Pakistan", email: "", phone: "" },
+  locationTitle: "Location",
+  location: "I-14 Islamabad, Pakistan",
+  mapTitle: "Map showing I-14, Islamabad",
+  mapUrl: "https://maps.google.com/maps?q=I-14%2C%20Islamabad%2C%20Pakistan&z=14&output=embed",
+  directionsUrl: "https://www.google.com/maps/dir/?api=1&destination=I-14%2C%20Islamabad%2C%20Pakistan",
+  directionsLabel: "Get directions from where you are",
 };

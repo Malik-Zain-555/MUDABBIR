@@ -1,7 +1,9 @@
 import { useEffect } from "react";
 import { MotionConfig } from "framer-motion";
+import { MapPin, Navigation } from "lucide-react";
 import Background from "./Background";
 import { CODEVORA_PATH, codevora } from "../../data/codevoraData";
+import { ContactLinks } from "./TeamCards";
 import { button, focus, heading, wrap } from "./styles";
 
 // Header and footer of the company pages. Standalone: it does not use PageShell
@@ -10,7 +12,7 @@ import { button, focus, heading, wrap } from "./styles";
 const FONT_URL = "https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap";
 
 export default function CodevoraLayout({ title, children }) {
-  const { contact, nav } = codevora;
+  const { nav, team } = codevora;
   const links = nav.filter((item) => item.id !== "contact");
 
   useEffect(() => {
@@ -51,29 +53,56 @@ export default function CodevoraLayout({ title, children }) {
       <footer id="contact" className="scroll-mt-24 border-t border-[#d6e6fb] bg-[#eaf3fe]">
         <div className={`${wrap} flex flex-wrap items-center justify-between gap-6 border-b border-[#d6e6fb] py-12`}>
           <h2 className={`${heading} max-w-md`}>{codevora.ctaTitle}</h2>
-          {contact.email && (
-            <a href={`mailto:${contact.email}`} className={button}>{codevora.talkCta}</a>
-          )}
+          {/* Writes to the team lead. */}
+          <a href={`mailto:${team[0].email}`} className={button}>{codevora.talkCta}</a>
         </div>
-        <div className={`${wrap} grid gap-10 py-10 text-sm font-light text-[#14213d]/70 sm:grid-cols-3`}>
-          <ul className="space-y-3">
+
+        <div className={`${wrap} grid gap-10 py-12 lg:grid-cols-[2.2fr_1fr]`}>
+          <div>
+            <p className="text-lg font-semibold text-[#1677e8]">{codevora.contactTitle}</p>
+            <ul className="mt-5 grid gap-x-4 gap-y-6 sm:grid-cols-2 xl:grid-cols-3">
+              {team.map((member) => (
+                <li key={member.name}>
+                  <p className="mb-3 font-medium">{member.name}</p>
+                  <ContactLinks phone={member.phone} email={member.email} />
+                </li>
+              ))}
+            </ul>
+
+            <p className="mt-10 flex items-center gap-2 text-lg font-semibold text-[#1677e8]">
+              <MapPin className="h-5 w-5" aria-hidden="true" />
+              {codevora.locationTitle}
+            </p>
+            <p className="mt-2 text-[#14213d]/80">{codevora.location}</p>
+            <a
+              href={codevora.directionsUrl}
+              target="_blank"
+              rel="noreferrer"
+              className={`mt-4 inline-flex items-center gap-2 rounded-sm text-sm font-semibold text-[#1677e8] underline underline-offset-4 ${focus}`}
+            >
+              <Navigation className="h-4 w-4" aria-hidden="true" />
+              {codevora.directionsLabel}
+            </a>
+          </div>
+          <iframe
+            title={codevora.mapTitle}
+            src={codevora.mapUrl}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            className="h-72 w-full rounded-2xl border border-[#d6e6fb]"
+          />
+        </div>
+
+        <div className={`${wrap} flex flex-wrap items-center justify-between gap-4 border-t border-[#d6e6fb] py-5 text-sm text-[#14213d]/60`}>
+          <p>{codevora.name}</p>
+          <ul className="flex gap-6">
             {links.map((item) => (
               <li key={item.id}>
                 <a href={`${CODEVORA_PATH}#${item.id}`} className="hover:text-[#1677e8]">{item.label}</a>
               </li>
             ))}
           </ul>
-          <div className="space-y-3">
-            {(contact.email || contact.phone) && <p className="font-medium text-[#1677e8]">{codevora.contactTitle}</p>}
-            {contact.email && <p>{contact.email}</p>}
-            {contact.phone && <p>{contact.phone}</p>}
-          </div>
-          <div className="space-y-3">
-            <p className="font-medium text-[#1677e8]">Headquarters</p>
-            <p>{contact.location}</p>
-          </div>
         </div>
-        <p className={`${wrap} border-t border-[#d6e6fb] py-5 text-sm font-light text-[#14213d]/55`}>{codevora.name}</p>
       </footer>
     </div>
     </MotionConfig>
