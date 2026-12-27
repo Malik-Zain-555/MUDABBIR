@@ -6,6 +6,7 @@ import KhutbaatPage from "./pages/KhutbaatPage";
 import AuthPage from "./pages/AuthPage";
 import AccountPage from "./pages/AccountPage";
 import CodevoraPage from "./pages/CodevoraPage";
+import CodevoraProjectPage from "./pages/CodevoraProjectPage";
 
 // Path -> page. Any other path falls back to the Quran reader.
 // Keep App free of hooks; pages read their own query strings.
@@ -21,6 +22,7 @@ const routes = {
   "/reset-password": AuthPage,
   "/account": AccountPage,
   "/codevora": CodevoraPage,
+  "/codevora/project": CodevoraProjectPage,
 };
 
 function App() {
