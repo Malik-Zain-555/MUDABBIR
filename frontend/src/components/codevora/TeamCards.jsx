@@ -30,8 +30,8 @@ export default function TeamCards({ responsibilities = false }) {
     <ul className="grid gap-6 md:grid-cols-3">
       {codevora.team.map((member) => (
         <RevealOnScroll as="li" key={member.name} className={`group flex h-full flex-col overflow-hidden ${panel}`}>
-          <div className="aspect-square overflow-hidden">
-            <img src={member.photo} alt={member.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+          <div className="aspect-square overflow-hidden lg:aspect-[4/3]">
+            <img src={member.photo} alt={member.name} className="h-full w-full object-cover object-[50%_20%] transition-transform duration-500 group-hover:scale-105" />
           </div>
           <div className="relative flex flex-1 flex-col bg-white p-6">
             <h3 className="text-xl font-semibold">{member.name}</h3>

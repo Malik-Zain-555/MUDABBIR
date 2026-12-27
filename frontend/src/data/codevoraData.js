@@ -6,12 +6,17 @@ export const CODEVORA_PROJECT_PATH = "/codevora/project";
 export const codevora = {
   name: "Codevora",
   logo: "/brand/codevora-logo-blue.svg",
-  headline: "A university-based software firm in Islamabad that builds websites, mobile apps and AI-powered solutions.",
+  headline: "A university-based software firm in Islamabad that builds websites, mobile apps, databases and AI-powered solutions.",
   intro:
     "We help businesses, startups and organisations turn their ideas into modern, reliable and easy-to-use digital products.",
   heroLabel: "Software company",
   heroTitle: "Your ideas, built into",
-  heroWords: ["digital products", "websites", "mobile apps", "AI solutions"],
+  // One per hero picture: the headline word and the label under the picture.
+  heroSlides: [
+    { id: "web", word: "websites", caption: "Web development" },
+    { id: "mobile", word: "mobile apps", caption: "Mobile apps" },
+    { id: "ai", word: "AI solutions", caption: "AI solutions" },
+  ],
   heroCta: "Get in touch",
   learnMore: "Learn more",
   talkCta: "Let's talk",
@@ -30,6 +35,11 @@ export const codevora = {
       id: "ai",
       title: "AI solutions",
       text: "Chatbots, automation and data-driven tools that save time and support better decisions.",
+    },
+    {
+      id: "db",
+      title: "Database design and handling",
+      text: "Database design, setup and management that keeps your data organised, secure and easy to use.",
     },
   ],
 

@@ -20,11 +20,16 @@ const SHAPES = {
     "M80 220 C80 130 150 80 225 88 S340 150 345 220Z",
     "M140 220 C140 170 180 135 228 138 S290 180 292 220Z",
   ],
+  db: [
+    "M70 70 C70 45 330 45 330 70 L330 220 L70 220Z",
+    "M70 125 C70 150 330 150 330 125 L330 220 L70 220Z",
+    "M70 175 C70 200 330 200 330 175 L330 220 L70 220Z",
+  ],
 };
 
 export default function ServiceCards() {
   return (
-    <ul className="mt-10 grid gap-6 md:grid-cols-3">
+    <ul className="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
       {codevora.services.map((service) => (
         <RevealOnScroll
           as="li"
@@ -32,8 +37,8 @@ export default function ServiceCards() {
           className="group relative flex min-h-[30rem] flex-col overflow-hidden rounded-2xl bg-white shadow-xl shadow-[#1677e8]/10"
         >
           <div className="p-7">
-            <h3 className="min-h-[4.7rem] max-w-[10ch] text-3xl font-semibold leading-tight">{service.title}</h3>
-            <p className="mt-5 min-h-28 leading-7 text-[#14213d]/80">{service.text}</p>
+            <h3 className="min-h-[4rem] text-2xl font-semibold leading-tight">{service.title}</h3>
+            <p className="mt-5 min-h-[7rem] leading-7 text-[#14213d]/80">{service.text}</p>
             <a href="#contact" className={`mt-6 inline-flex items-center gap-2 rounded-sm text-xs font-bold uppercase ${focus}`}>
               {codevora.learnMore}
               <span className="sr-only"> about {service.title}</span>
