@@ -2,12 +2,13 @@ import { motion } from "framer-motion";
 import { EASE } from "../ui/motion";
 import { wrap } from "./styles";
 
-// A page section that rises into view and overlaps the one above it.
-export default function Panel({ id, tone = "bg-white", children }) {
+// A page section that rises into view and overlaps the one above it. Pass
+// `still` for a section that links jump to, so it is not moving as they land.
+export default function Panel({ id, tone = "bg-white", still = false, children }) {
   return (
     <motion.section
       id={id}
-      initial={{ opacity: 0, y: 90, scale: 0.96 }}
+      initial={still ? false : { opacity: 0, y: 90, scale: 0.96 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, amount: 0.08 }}
       transition={{ duration: 0.8, ease: EASE }}

@@ -77,6 +77,28 @@ export default function CodevoraPage() {
         <h2 className={`mb-10 ${heading}`}>{codevora.teamTitle}</h2>
         <TeamCards />
       </Panel>
+
+      <Panel id="service-details" still>
+        <h2 className={heading}>{codevora.serviceDetailsTitle}</h2>
+        <div className="mt-10 divide-y divide-[#d6e6fb] border-y border-[#d6e6fb]">
+          {codevora.services.map((service) => (
+            <article key={service.id} id={`service-${service.id}`} className="grid scroll-mt-24 gap-8 py-10 lg:grid-cols-[1fr_2fr]">
+              <div>
+                <h3 className="text-2xl font-semibold">{service.title}</h3>
+                <p className="mt-3 max-w-sm font-light leading-7 text-[#14213d]/70">{service.text}</p>
+              </div>
+              <dl className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
+                {codevora.serviceDetails[service.id].map((item) => (
+                  <div key={item.name}>
+                    <dt className="font-semibold text-[#1677e8]">{item.name}</dt>
+                    <dd className="mt-1 leading-7 text-[#14213d]/80">{item.text}</dd>
+                  </div>
+                ))}
+              </dl>
+            </article>
+          ))}
+        </div>
+      </Panel>
     </CodevoraLayout>
   );
 }

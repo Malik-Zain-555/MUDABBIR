@@ -44,6 +44,35 @@ export const codevora = {
     },
   ],
 
+  // What each service includes, listed under "Our team". "Learn more" links here.
+  serviceDetailsTitle: "What each service provides",
+  serviceDetails: {
+    web: [
+      { name: "Business websites", text: "Pages that present your company, services and contact details." },
+      { name: "Online stores", text: "Product listings, a cart and order handling." },
+      { name: "Web applications", text: "Systems with user accounts, such as portals and dashboards." },
+      { name: "Responsive design", text: "Layouts that work on phones, tablets and desktops." },
+    ],
+    mobile: [
+      { name: "Android and iOS apps", text: "Apps for both kinds of phone." },
+      { name: "Screen design", text: "Screens that are clear and easy to use." },
+      { name: "Accounts", text: "Sign-up and secure sign-in." },
+      { name: "Connected to your data", text: "Apps that work with your website and database." },
+    ],
+    ai: [
+      { name: "Chatbots", text: "Assistants that answer common questions." },
+      { name: "Automation", text: "Tools that take over repetitive tasks and save time." },
+      { name: "Data-driven tools", text: "Reports and suggestions that support better decisions." },
+      { name: "AI inside your product", text: "Smart features added to a website or app." },
+    ],
+    db: [
+      { name: "Database design", text: "Tables and relationships planned around your information." },
+      { name: "Setup", text: "The database installed locally or in the cloud." },
+      { name: "Data loading", text: "Your existing data checked and moved in." },
+      { name: "Management", text: "Keeping the data organised, secure and easy to use." },
+    ],
+  },
+
   teamTitle: "Our team",
   responsibilitiesLabel: "Responsibilities",
   team: [
