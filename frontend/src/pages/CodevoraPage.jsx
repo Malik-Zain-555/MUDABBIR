@@ -4,7 +4,7 @@ import Hero from "../components/codevora/Hero";
 import Panel from "../components/codevora/Panel";
 import ServiceCards from "../components/codevora/ServiceCards";
 import TeamCards from "../components/codevora/TeamCards";
-import { button, focus, heading, panel } from "../components/codevora/styles";
+import { focus, heading, panel } from "../components/codevora/styles";
 import { CODEVORA_PROJECT_PATH, codevora } from "../data/codevoraData";
 
 function ProjectCard({ project }) {
@@ -54,13 +54,8 @@ export default function CodevoraPage() {
       <Hero />
 
       <Panel id="services" tone="bg-[#eaf3fe]">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div>
-            <h2 className={heading}>{codevora.servicesTitle}</h2>
-            <p className="mt-3 max-w-2xl font-light text-[#14213d]/70">{codevora.intro}</p>
-          </div>
-          <a href="#contact" className={button}>{codevora.contactTitle}</a>
-        </div>
+        <h2 className={heading}>{codevora.servicesTitle}</h2>
+        <p className="mt-3 max-w-2xl font-light text-[#14213d]/70">{codevora.intro}</p>
         <ServiceCards />
       </Panel>
 
