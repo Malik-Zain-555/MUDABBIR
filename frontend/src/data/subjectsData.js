@@ -278,39 +278,69 @@ export const subjectSummaries = [
   {
     summaryId: 1,
     summaryText:
-      "يقدّم القرآن الكريم الآخرة على أنها الحياة الحقيقية الباقية، أما الحياة الدنيا فهي لعب ولهو ومتاع الغرور. كل نفس ذائقة الموت، وتُوفّى الأجور كاملة يوم القيامة. لم يُخلق الإنسان عبثًا، بل سيرجع إلى الله ويُجزى بما كسب دون ظلم، حتى مثقال ذرة من خير أو شر سيراه. فالإيمان بالآخرة يوجّه حياة المؤمن اليوم نحو المحاسبة والرجاء والاستعداد.",
+      "الله واحد صمد، لم يلد ولم يولد، وليس له شريك ولا كفو (112:1-4؛ 17:111). ولو كان في السماوات والأرض آلهة إلا الله لفسدتا (21:22؛ 23:91). والذي يخلق وينزل المطر ويجيب المضطر ويهدي في الظلمات هو وحده المستحق للعبادة (27:60-64). أما المعبودات الباطلة فلا تخلق شيئًا ولو ذبابًا (25:3؛ 22:73). وقد نُهي أهل الكتاب عن الغلو وعن تأليه المخلوق (4:171؛ 5:17؛ 9:31).",
     summaryEng:
-      "The Quran presents the Hereafter as the true and lasting life, while the life of this world is described as amusement, diversion and the enjoyment of delusion (6:32, 29:64, 3:185). Every soul will taste death and be given its full compensation on the Day of Resurrection (3:185). People were not created without purpose; they will be returned to Allah (23:115) and repaid for what they earned without any injustice (2:281). Even an atom's weight of good or evil will be seen (99:7-8). Belief in the Hereafter therefore shapes how a believer lives today: with accountability, hope and preparation.",
+      "Allah is One and the Eternal Refuge. He has no child, no parent, no partner and no equal (112:1-4; 17:111). Had there been other gods in the heavens and earth, both would have been ruined (21:22; 23:91). The One who creates, sends down rain, answers the desperate and guides through darkness alone deserves worship (27:60-64). False gods create nothing, not even a fly (25:3; 22:73). The People of the Book are warned against excess and against making others divine (4:171; 5:17; 9:31).",
     summaryUrdu:
-      "قرآنِ کریم آخرت کو حقیقی اور ہمیشہ رہنے والی زندگی قرار دیتا ہے، جبکہ دنیا کی زندگی کو کھیل، تماشا اور دھوکے کا سامان کہا گیا ہے۔ ہر جان نے موت کا مزہ چکھنا ہے اور قیامت کے دن پورا پورا بدلہ دیا جائے گا۔ انسان کو بے مقصد پیدا نہیں کیا گیا، وہ اللہ کی طرف لوٹایا جائے گا اور اپنے اعمال کا بدلہ بغیر کسی ظلم کے پائے گا، یہاں تک کہ ذرہ برابر نیکی یا بدی بھی سامنے آ جائے گی۔ یوں آخرت پر ایمان مومن کی آج کی زندگی کو جواب دہی، امید اور تیاری کی طرف موڑ دیتا ہے۔",
-    createdAt: "2026-11-21T09:30:00Z",
+      "اللہ ایک ہے اور بے نیاز ہے۔ نہ اس کی کوئی اولاد ہے، نہ وہ کسی کی اولاد ہے، نہ کوئی اس کا شریک یا ہمسر ہے (112:1-4؛ 17:111)۔ اگر آسمان و زمین میں اللہ کے سوا اور معبود ہوتے تو دونوں درہم برہم ہو جاتے (21:22؛ 23:91)۔ پیدا کرنے والا، بارش برسانے والا، بے قرار کی دعا سننے والا اور اندھیروں میں راہ دکھانے والا ہی عبادت کے لائق ہے (27:60-64)۔ جھوٹے معبود کچھ بھی پیدا نہیں کر سکتے، ایک مکھی بھی نہیں (25:3؛ 22:73)۔ اہلِ کتاب کو دین میں غلو اور مخلوق کو معبود بنانے سے روکا گیا ہے (4:171؛ 5:17؛ 9:31)۔",
+    createdAt: "2026-12-27T00:00:00Z",
   },
   {
     summaryId: 2,
     summaryText:
-      "الإيمان بالملائكة من أركان الإيمان، ومن كفر بهم فقد ضلّ ضلالًا بعيدًا. سجد الملائكة لآدم امتثالًا لأمر الله وأبى إبليس. نزّل جبريل القرآن على قلب النبي ﷺ، وذُكر جبريل وميكال بالاسم في القرآن. جعل الله الملائكة رسلًا أولي أجنحة مثنى وثلاث ورباع، ومنهم ملكان يكتبان كل قول يلفظه الإنسان، وملائكة على النار لا يعصون الله ما أمرهم.",
+      "الإيمان بالملائكة من أركان الإيمان مع الإيمان بالله وكتبه ورسله واليوم الآخر، ومن يكفر بها فقد ضل ضلالًا بعيدًا (4:136). وتربط الورقة أيضًا بين الملائكة وليلة القدر، وفي الآية المتاحة هنا أن القرآن أُنزل في تلك الليلة (97:1).",
     summaryEng:
-      "Belief in angels is part of faith, and whoever disbelieves in them has gone far astray (4:136). The angels obeyed Allah's command to prostrate before Adam, while Iblees refused (2:34). Jibreel brought the Quran down upon the heart of the Prophet ﷺ, and both Jibreel and Mikael are named in the Quran (2:97-98). Allah made the angels messengers with wings, two, three or four (35:1). Two angels record every word a person utters (50:17-18), and the angels over the Fire never disobey Allah (66:6).",
+      "Belief in the angels is part of faith, together with belief in Allah, His Books, His Messengers and the Last Day; whoever denies these has strayed far (4:136). The sheet also links the angels to the Night of Qadr, and the text available here records that the Quran was sent down on that night (97:1).",
     summaryUrdu:
-      "فرشتوں پر ایمان، ایمان کا حصہ ہے اور ان کا انکار کرنے والا دور کی گمراہی میں جا پڑتا ہے۔ فرشتوں نے اللہ کے حکم پر آدم کو سجدہ کیا جبکہ ابلیس نے انکار کیا۔ جبریل نے اللہ کے حکم سے قرآن نبی ﷺ کے دل پر اتارا، اور قرآن میں جبریل اور میکائیل کا نام لیا گیا ہے۔ اللہ نے فرشتوں کو دو دو، تین تین اور چار چار پروں والے پیغام رساں بنایا۔ دو فرشتے انسان کی ہر بات لکھتے ہیں، اور جہنم پر مقرر فرشتے کبھی اللہ کی نافرمانی نہیں کرتے۔",
-    createdAt: "2026-11-21T09:45:00Z",
+      "فرشتوں پر ایمان، اللہ، اس کی کتابوں، رسولوں اور یومِ آخرت پر ایمان کے ساتھ ایمان کا حصہ ہے، اور ان کا انکار کرنے والا دور کی گمراہی میں جا پڑا (4:136)۔ شیٹ میں فرشتوں کا تعلق شبِ قدر سے بھی بتایا گیا ہے، اور یہاں دستیاب آیت کے مطابق قرآن اسی رات نازل کیا گیا (97:1)۔",
+    createdAt: "2026-12-27T00:00:00Z",
   },
   {
     summaryId: 3,
     summaryText:
-      "أرسل الله الرسل لهداية الناس. ومحمد ﷺ رسول قد خلت من قبله الرسل، أُرسل إلى الناس جميعًا رحمةً للعالمين. يتلو عليهم آيات الله ويزكيهم ويعلمهم الكتاب والحكمة، وقد أُمر بتبليغ ما أُنزل إليه كاملًا. والنبي لا يدعو الناس إلى عبادة نفسه، بل هو بشر يوحى إليه.",
+      "يؤمن المؤمنون بكل ما أنزل الله ولا يفرقون بين أحد من رسله (2:136؛ 2:285). أُوتي إبراهيم وموسى صحفًا، ونزلت التوراة والزبور والإنجيل هدًى ونورًا (87:18-19؛ 5:44-46؛ 17:55). والقرآن مصدق لما قبله ومهيمن عليه (5:48)، وهو هدى وشفاء، نزل به الروح الأمين بلسان عربي مبين مفرّقًا، وتكفّل الله بحفظه (10:57؛ 26:192-195؛ 17:106؛ 15:9).",
     summaryEng:
-      "Allah sent messengers to guide people. Muhammad ﷺ is a messenger like those who passed on before him (3:144), sent to all of mankind (7:158) as a mercy to the worlds (21:107). He recites Allah's verses to the believers, purifies them and teaches them the Book and wisdom (3:164), and he was commanded to convey everything revealed to him (5:67). A prophet never asks people to worship him (3:79); he is a human being to whom revelation comes (18:110).",
+      "Believers accept all that Allah revealed without distinguishing between His messengers (2:136; 2:285). Scripture was given to Ibrahim and Musa, and the Torah, Zabur and Gospel were sent as guidance and light (87:18-19; 5:44-46; 17:55). The Quran confirms earlier books and judges over them (5:48). It is a guidance and healing, revealed in clear Arabic through the Trustworthy Spirit, sent in stages, and protected by Allah (10:57; 26:192-195; 17:106; 15:9).",
     summaryUrdu:
-      "اللہ نے لوگوں کی ہدایت کے لیے رسول بھیجے۔ محمد ﷺ اللہ کے رسول ہیں اور آپ سے پہلے بھی بہت سے رسول گزر چکے ہیں۔ آپ کو تمام انسانوں کی طرف اور سارے جہانوں کے لیے رحمت بنا کر بھیجا گیا۔ آپ لوگوں کو اللہ کی آیات سناتے، انہیں پاک کرتے اور کتاب و حکمت سکھاتے ہیں، اور آپ کو حکم دیا گیا کہ جو کچھ نازل ہوا وہ پورا پہنچا دیں۔ نبی کبھی لوگوں کو اپنی عبادت کی دعوت نہیں دیتا، بلکہ وہ ایک بشر ہے جس پر وحی آتی ہے۔",
-    createdAt: "2026-11-21T10:00:00Z",
+      "اہلِ ایمان اللہ کی نازل کردہ ہر وحی کو مانتے ہیں اور رسولوں میں تفریق نہیں کرتے (2:136؛ 2:285)۔ حضرت ابراہیمؑ اور موسیٰؑ کو صحیفے ملے، اور تورات، زبور اور انجیل ہدایت اور نور بن کر آئیں (87:18-19؛ 5:44-46؛ 17:55)۔ قرآن پچھلی کتابوں کی تصدیق کرتا اور ان پر نگہبان ہے (5:48)۔ یہ ہدایت اور شفا ہے، روح الامین کے ذریعے صاف عربی زبان میں تھوڑا تھوڑا نازل ہوا، اور اس کی حفاظت اللہ کے ذمے ہے (10:57؛ 26:192-195؛ 17:106؛ 15:9)۔",
+    createdAt: "2026-12-27T00:00:00Z",
+  },
+  {
+    summaryId: 4,
+    summaryText:
+      "أرسل الله في كل أمة رسولًا بلسان قومه، ودعوتهم جميعًا أنه لا إله إلا هو (14:4؛ 21:25؛ 35:24). وكانوا بشرًا يأكلون الطعام ولهم أزواج، وكثيرًا ما استُهزئ بهم (25:20؛ 13:38؛ 43:7). ومحمد ﷺ رسول الله إلى الناس جميعًا، ورحمة للعالمين، وخاتم النبيين (7:158؛ 21:107؛ 33:40)، لا ينطق عن الهوى (53:3-4). وفيها ذكر الإسراء (17:1)، ومواساة الله له (السورتان 93 و94)، ورفع عيسى عليه السلام (4:157-158).",
+    summaryEng:
+      "Allah sent messengers to every community in their own language, all teaching that there is no god but He (14:4; 21:25; 35:24). They were human beings who ate, married and often faced ridicule (25:20; 13:38; 43:7). Muhammad (peace be upon him) is the Messenger to all mankind, a mercy to the worlds and the last of the prophets (7:158; 21:107; 33:40). He speaks from revelation, not desire (53:3-4). The verses also mention his night journey (17:1), Allah's comfort to him (93, 94) and the raising of Isa (4:157-158).",
+    summaryUrdu:
+      "اللہ نے ہر امت میں ان کی اپنی زبان میں رسول بھیجے، اور سب کی تعلیم یہی تھی کہ اللہ کے سوا کوئی معبود نہیں (14:4؛ 21:25؛ 35:24)۔ وہ بشر تھے، کھانا کھاتے، نکاح کرتے اور اکثر ان کا مذاق اڑایا گیا (25:20؛ 13:38؛ 43:7)۔ حضرت محمد ﷺ تمام انسانوں کے رسول، رحمۃ للعالمین اور خاتم النبیین ہیں (7:158؛ 21:107؛ 33:40)۔ آپ خواہشِ نفس سے نہیں بلکہ وحی سے بولتے ہیں (53:3-4)۔ ان آیات میں اسراء (17:1)، آپ ﷺ کو تسلی (سورة 93، 94) اور حضرت عیسیٰؑ کے اٹھائے جانے (4:157-158) کا بھی ذکر ہے۔",
+    createdAt: "2026-12-27T00:00:00Z",
+  },
+  {
+    summaryId: 5,
+    summaryText:
+      "الساعة آتية لا ريب، ولا يعلم وقتها إلا الله (7:187؛ 20:15). يُنفخ في الصور وتُزلزل الأرض وتُنسف الجبال وتُكشط السماء (20:102-107؛ 81:1-14؛ 99:1-5). ويخرج الناس من الأجداث، ويقرؤون كتبهم، وتوزن أعمالهم (54:7؛ 17:13-14؛ 7:8-9). لا ينفع قريب ولا مال، ولا تنفع الشفاعة إلا بإذن الله (80:34-37؛ 60:3؛ 20:109). والحياة الدنيا لعب ولهو، والآخرة خير وأبقى (57:20؛ 87:16-17).",
+    summaryEng:
+      "The Hour is certain, though only Allah knows its time (7:187; 20:15). The Horn will be blown, the earth will shake, mountains will scatter and the sky will be stripped away (20:102-107; 81:1-14; 99:1-5). People will rise from their graves, read their own records and have their deeds weighed (54:7; 17:13-14; 7:8-9). No relative or wealth will avail, and intercession benefits only by Allah's permission (80:34-37; 60:3; 20:109). Worldly life is brief amusement; the Hereafter is better and lasting (57:20; 87:16-17).",
+    summaryUrdu:
+      "قیامت یقینی ہے مگر اس کا وقت صرف اللہ جانتا ہے (7:187؛ 20:15)۔ صور پھونکا جائے گا، زمین ہلا دی جائے گی، پہاڑ بکھر جائیں گے اور آسمان کی کھال اتار لی جائے گی (20:102-107؛ 81:1-14؛ 99:1-5)۔ لوگ قبروں سے نکلیں گے، اپنا نامۂ اعمال پڑھیں گے اور اعمال تولے جائیں گے (54:7؛ 17:13-14؛ 7:8-9)۔ رشتہ دار اور مال کام نہ آئیں گے، اور شفاعت صرف اللہ کی اجازت سے فائدہ دے گی (80:34-37؛ 60:3؛ 20:109)۔ دنیا کی زندگی تھوڑی دیر کا کھیل ہے، آخرت بہتر اور باقی رہنے والی ہے (57:20؛ 87:16-17)۔",
+    createdAt: "2026-12-27T00:00:00Z",
+  },
+  {
+    summaryId: 6,
+    summaryText:
+      "خلق الله كل شيء بقدر وقدّره تقديرًا (54:49؛ 25:2؛ 65:3). وما من مصيبة في الأرض ولا في الأنفس إلا وهي مكتوبة من قبل، ولا تقع إلا بإذنه (57:22؛ 64:11؛ 9:51). وهذا اليقين يمنع المؤمن من الأسى على ما فاته ومن الفخر بما أوتي (57:23). والإيمان بالقدر مقرون بالتوكل، فالله مولانا، يهدي قلب المؤمن، وهو حسب من توكل عليه (9:51؛ 64:11؛ 65:3).",
+    summaryEng:
+      "Allah created everything with a set measure and determined it precisely (54:49; 25:2; 65:3). No hardship befalls the earth or ourselves unless it was recorded beforehand and happens by His permission (57:22; 64:11; 9:51). Knowing this keeps a believer from despairing over what is lost and from boasting over what is given (57:23). Belief in Qadr goes with trust in Allah: He is our protector, He guides the believing heart and He is sufficient for whoever relies on Him (9:51; 64:11; 65:3).",
+    summaryUrdu:
+      "اللہ نے ہر چیز ایک مقرر اندازے کے ساتھ پیدا کی ہے (54:49؛ 25:2؛ 65:3)۔ زمین پر یا خود ہم پر آنے والی ہر مصیبت پہلے سے لکھی ہوئی ہے اور اللہ کے حکم ہی سے آتی ہے (57:22؛ 64:11؛ 9:51)۔ یہ یقین مومن کو کھوئی ہوئی چیز پر مایوس ہونے اور ملی ہوئی چیز پر اترانے سے بچاتا ہے (57:23)۔ تقدیر پر ایمان کے ساتھ اللہ پر توکل جڑا ہوا ہے: وہی ہمارا کارساز ہے، وہ ایمان والے دل کو ہدایت دیتا ہے اور بھروسہ کرنے والے کے لیے کافی ہے (9:51؛ 64:11؛ 65:3)۔",
+    createdAt: "2026-12-27T00:00:00Z",
   },
 ];
 
 // TODO: v5 has no SUBJECT_SUMMARY -> SUBJECTS link (no subjectId on
 // SUBJECT_SUMMARY, no summaryId on SUBJECTS). This UI-only map stands in until
 // a 05_ migration adds the column. Subjects missing here show "not generated yet".
-export const summaryIdBySubjectId = { 5: 1, 2: 2, 4: 3 };
+export const summaryIdBySubjectId = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6 };
 
 // ---------------------------------------------------------------------------
 // AYAT_QUESTIONS (key: ayatId + questionNo)

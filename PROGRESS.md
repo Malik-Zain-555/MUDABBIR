@@ -2,7 +2,7 @@
 
 What is done, what is open and what comes next. For what the project is, see [`PROJECT.md`](PROJECT.md).
 
-**Last updated:** 2026-12-22
+**Last updated:** 2026-12-27
 
 **Next milestone:** FYP Part 1 progress presentation, expected between 30 Dec 2026 and 10 Jan 2027 (exact date not confirmed).
 
@@ -78,6 +78,7 @@ Newest first. One row per merged PR or notable change. PR dates are GitHub merge
 
 | Date | Change | PR |
 |---|---|---|
+| 2026-12-27 | English, Urdu and Arabic summaries for all six subjects (mock data) | |
 | 2026-12-22 | Project documents split into `PROJECT.md`, `PROGRESS.md` and `DESIGN.md`; shorter `CLAUDE.md` | |
 | 2026-12-17 | Better navbar dropdowns; Subjects, MCC and Khutbaat list pages | 35 |
 | 2026-12-11 | Navbar quick-link panels, photo hero, landing redesign | 33 |
