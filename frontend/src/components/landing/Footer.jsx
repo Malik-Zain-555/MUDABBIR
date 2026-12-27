@@ -3,6 +3,7 @@ import { QURAN_PATH, footerUi, navLinks } from "../../data/landingData";
 import { ACCOUNT_PATH } from "../../data/authData";
 import { getAuth } from "../../data/authApi";
 import BrandLogo from "../ui/BrandLogo";
+import { CODEVORA_PATH } from "../../data/codevoraData";
 
 const focusLight = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-accent";
 
@@ -113,13 +114,15 @@ export default function Footer({ onOpenAuth }) {
           <p>
             {footerUi.team}
           </p>
-          <img
-            src="/brand/codevora-logo.svg"
-            alt="Codevora logo"
-            width="96"
-            height="28"
-            className="h-7 w-auto rounded bg-white px-1"
-          />
+          <a href={CODEVORA_PATH} className={`rounded ${focusLight}`}>
+            <img
+              src="/brand/codevora-logo.svg"
+              alt="Codevora"
+              width="96"
+              height="28"
+              className="h-7 w-auto rounded bg-white px-1"
+            />
+          </a>
         </div>
       </div>
     </footer>
