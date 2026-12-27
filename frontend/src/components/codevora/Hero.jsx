@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { fadeUp, heroContainer } from "../ui/motion";
 import { codevora } from "../../data/codevoraData";
-import { PICTURES } from "./HeroPictures";
+import HeroShapes from "./HeroShapes";
 import { focus, wrap } from "./styles";
 
 // Steps through the slides, unless the visitor asked for reduced motion.
@@ -38,7 +38,6 @@ function Slide({ text, className }) {
 // The first screen: it fills the window below the header.
 export default function Hero() {
   const slide = codevora.heroSlides[useSlide(codevora.heroSlides.length)];
-  const Picture = PICTURES[slide.id];
   return (
     <motion.section
       variants={heroContainer}
@@ -68,20 +67,7 @@ export default function Hero() {
           </motion.a>
         </div>
         <motion.div variants={fadeUp} className="w-full text-center">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.svg
-              key={slide.id}
-              viewBox="0 0 560 420"
-              aria-hidden="true"
-              initial={{ opacity: 0, x: 40 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -40 }}
-              transition={{ duration: 0.4 }}
-              className="mx-auto w-full max-w-2xl"
-            >
-              <Picture />
-            </motion.svg>
-          </AnimatePresence>
+          <HeroShapes formation={slide.id} />
           <Slide text={slide.caption} className="mt-4 text-xl font-semibold text-[#14213d]/60" />
         </motion.div>
       </div>
