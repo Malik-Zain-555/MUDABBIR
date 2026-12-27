@@ -6,8 +6,9 @@ export const codevora = {
   name: "Codevora",
   logo: "/brand/codevora-logo.svg",
   logoAlt: "Codevora logo",
+  headline: "A university-based software firm in Islamabad that builds websites, mobile apps and AI-powered solutions.",
   intro:
-    "A university-based software firm in Islamabad that builds websites, mobile apps and AI-powered solutions. We help businesses, startups and organisations turn their ideas into modern, reliable and easy-to-use digital products.",
+    "We help businesses, startups and organisations turn their ideas into modern, reliable and easy-to-use digital products.",
   backLabel: "Back to Mudabbir",
   servicesTitle: "Our services",
   services: [
