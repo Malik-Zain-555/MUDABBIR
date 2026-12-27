@@ -11,13 +11,6 @@ export const codevora = {
     "We help businesses, startups and organisations turn their ideas into modern, reliable and easy-to-use digital products.",
   heroLabel: "Software company",
   heroTitle: "Your ideas, built into",
-  // One photo per service, from StockSnap (CC0, no attribution needed).
-  photos: {
-    web: { src: "/company/web.jpg", alt: "Program code on a laptop screen" },
-    mobile: { src: "/company/mobile.jpg", alt: "Hands using a smartphone" },
-    ai: { src: "/company/ai.jpg", alt: "A humanoid robot holding a tablet" },
-    db: { src: "/company/db.jpg", alt: "A woman with a laptop beside server racks" },
-  },
   // One per hero picture: the headline word and the label under the picture.
   heroSlides: [
     { id: "web", word: "websites", caption: "Web development" },
