@@ -1,6 +1,8 @@
 import { useState } from "react";
 import CodevoraLayout from "../components/codevora/CodevoraLayout";
-import { focus, wrap } from "../components/codevora/styles";
+import Panel from "../components/codevora/Panel";
+import TeamCards, { ContactLinks } from "../components/codevora/TeamCards";
+import { focus, heading, panel, wrap } from "../components/codevora/styles";
 import { CODEVORA_PATH, codevora } from "../data/codevoraData";
 
 // /codevora/project?projectId=mudabbir -> one project
@@ -23,6 +25,24 @@ function List({ title, items }) {
         ))}
       </ul>
     </div>
+  );
+}
+
+function Supervisor({ person }) {
+  return (
+    <Panel>
+      <h2 className={heading}>{codevora.supervisorTitle}</h2>
+      <div className={`mt-10 grid gap-8 p-7 sm:p-10 md:grid-cols-[auto_1fr_1.2fr] ${panel}`}>
+        <img src={person.photo} alt={person.name} className="h-44 w-44 rounded-full bg-white object-cover" />
+        <div>
+          <h3 className="text-xl font-semibold">{person.name}</h3>
+          <p className="mt-1 text-sm font-medium text-[#2fd3bf]">{person.title}</p>
+          <p className="mb-4 mt-3 text-sm font-light leading-6 text-white/60">{person.faculty}</p>
+          <ContactLinks phone={person.phone} email={person.email} />
+        </div>
+        <List title={codevora.contributionsLabel} items={person.work} />
+      </div>
+    </Panel>
   );
 }
 
@@ -76,6 +96,13 @@ export default function CodevoraProjectPage() {
           ))}
         </ul>
       </div>
+
+      <Panel tone="bg-[#111934]">
+        <h2 className={heading}>{codevora.teamTitle}</h2>
+        <TeamCards />
+      </Panel>
+
+      {project.supervisor && <Supervisor person={project.supervisor} />}
     </CodevoraLayout>
   );
 }

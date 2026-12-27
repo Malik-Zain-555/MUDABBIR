@@ -12,8 +12,6 @@ export const codevora = {
   heroTitle: "Your ideas, built into digital products",
   heroCta: "Get started",
   talkCta: "Let's talk",
-  heroPoints: ["Websites", "Online stores", "Android and iOS apps", "Chatbots and automation"],
-
   nav: [
     { id: "services", label: "Services" },
     { id: "team", label: "Team" },
@@ -33,7 +31,57 @@ export const codevora = {
   ],
 
   teamTitle: "Our team",
-  team: [{ name: "Zain Ali", role: "Lead" }, { name: "Ehtisham Hussain" }, { name: "Waleed Ahmad" }],
+  responsibilitiesLabel: "Responsibilities",
+  team: [
+    {
+      name: "Zain Ali",
+      role: "Team Leader & Developer",
+      photo: "/brand/team/zain-ali.png",
+      degree: "BS Computer Science",
+      university: "Riphah International University, Islamabad",
+      phone: "+92 326 6295094",
+      email: "57113@students.riphah.edu.pk",
+      work: [
+        "Team lead: task distribution, timelines and supervisor deliverables",
+        "Full-stack development of the core web portal",
+        "Integration of the Gen AI engine, database and semantic search into one web platform",
+        "Khutba generation with Gen AI: a RAG-grounded pipeline for scholar-verified content",
+        "Semantic similarity search in the web application",
+      ],
+    },
+    {
+      name: "Waleed Ahmad",
+      role: "Developer",
+      photo: "/brand/team/waleed-ahmad.png",
+      zoom: true, // full-length photo: crop closer
+      degree: "BS Computer Science",
+      university: "Riphah International University, Islamabad",
+      phone: "+92 312 5494970",
+      email: "56336@students.riphah.edu.pk",
+      work: [
+        "Design, implementation and management of the Mudabbir database",
+        "Quranic verse data and embeddings for semantic similarity search and ranking",
+        "Subject assessment and micro-credential courses modules",
+        "NLP techniques to process and analyse textual research data",
+      ],
+    },
+    {
+      name: "Ehtisham Hussain",
+      role: "Developer",
+      photo: "/brand/team/ehtisham-hussain.png",
+      degree: "BS Computer Science",
+      university: "Riphah International University, Islamabad",
+      phone: "+92 316 5366937",
+      email: "56305@students.riphah.edu.pk",
+      work: [
+        "The Mudabbir mobile application in React Native, integrated with backend services",
+        "AI summaries of relevant Quranic verses and Tafsir",
+      ],
+    },
+  ],
+
+  supervisorTitle: "Project supervisor",
+  contributionsLabel: "Contributions",
 
   workTitle: "Our work",
   detailsLabel: "Details",
@@ -43,6 +91,27 @@ export const codevora = {
     {
       id: "mudabbir",
       name: "Mudabbir",
+      fullName: "Subject Specific Study of Quran al-Hakeem",
+      emblem: "/brand/mudabbir-emblem.png",
+      summary:
+        "A web platform for studying the Quran by subject. A learner picks a subject, reads the ayaat about it and can take a short course on it.",
+      tags: ["Final-year project", "Riphah International University"],
+      highlights: ["Quran reader with Urdu and English", "Study by the articles of faith", "Email and Google accounts"],
+      supervisor: {
+        name: "Dr Muhammad Sajid Qureshi",
+        title: "Assistant Professor (Computer Science)",
+        faculty: "Faculty of Computing, Riphah International University, Islamabad",
+        photo: "/brand/team/sajid-qureshi.png",
+        phone: "+92 336 5880079",
+        email: "sajid.qureshi@riphah.edu.pk",
+        work: [
+          "Conception of the project idea",
+          "Review of the software design and database design",
+          "Verification and formatting of the course material",
+          "Preparation and verification of the test-question repository",
+          "Review of the documentation",
+        ],
+      },
       about:
         "Mudabbir: Subject Specific Study of Quran al-Hakeem is a university final-year project. It is a web platform for studying the Quran by subject, not only surah by surah.",
       status: "In development",

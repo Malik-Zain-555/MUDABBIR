@@ -1,4 +1,6 @@
 import { useEffect } from "react";
+import { MotionConfig } from "framer-motion";
+import Background from "./Background";
 import { CODEVORA_PATH, codevora } from "../../data/codevoraData";
 import { button, focus, heading, wrap } from "./styles";
 
@@ -19,13 +21,15 @@ export default function CodevoraLayout({ title, children }) {
   }, [title]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#0a0f22] text-white" style={{ fontFamily: "Lexend, sans-serif" }}>
+    <MotionConfig reducedMotion="user">
+    <div className="relative isolate flex min-h-screen flex-col overflow-x-clip bg-[#0a0f22] text-white" style={{ fontFamily: "Lexend, sans-serif" }}>
       <link rel="stylesheet" href={FONT_URL} precedence="default" />
+      <Background />
 
       <header className="sticky top-0 z-20 border-b border-white/15 bg-[#111934]">
         <div className={`${wrap} flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3`}>
           <a href={CODEVORA_PATH} className={`rounded-sm ${focus}`}>
-            <img src={codevora.logo} alt={codevora.name} width="152" height="44" className="h-10 w-auto" />
+            <img src={codevora.logo} alt={codevora.name} width="220" height="64" className="-my-3 h-16 w-auto" />
           </a>
           <nav aria-label="Main" className="flex gap-4 text-sm text-white/80 sm:gap-7">
             {links.map((item) => (
@@ -72,5 +76,6 @@ export default function CodevoraLayout({ title, children }) {
         <p className={`${wrap} border-t border-white/10 py-5 text-sm font-light text-white/50`}>{codevora.name}</p>
       </footer>
     </div>
+    </MotionConfig>
   );
 }
