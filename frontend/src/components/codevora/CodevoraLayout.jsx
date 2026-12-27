@@ -47,14 +47,11 @@ export default function CodevoraLayout({ title, children }) {
       <footer id="contact" className="scroll-mt-24 border-t border-white/15">
         <div className={`${wrap} flex flex-wrap items-center justify-between gap-6 border-b border-white/10 py-12`}>
           <h2 className={`${heading} max-w-md`}>{codevora.ctaTitle}</h2>
-          {/* Becomes an email link once an address is filled in. */}
-          {contact.email ? (
+          {contact.email && (
             <a href={`mailto:${contact.email}`} className={button}>{codevora.talkCta}</a>
-          ) : (
-            <span className="rounded-sm border border-dashed border-white/40 px-6 py-3 text-sm text-white/60">[Contact email]</span>
           )}
         </div>
-        <div className={`${wrap} grid gap-10 py-10 text-sm font-light text-white/70 sm:grid-cols-2 md:grid-cols-4`}>
+        <div className={`${wrap} grid gap-10 py-10 text-sm font-light text-white/70 sm:grid-cols-3`}>
           <ul className="space-y-3">
             {links.map((item) => (
               <li key={item.id}>
@@ -62,13 +59,10 @@ export default function CodevoraLayout({ title, children }) {
               </li>
             ))}
           </ul>
-          <ul className="space-y-3">
-            <li><a href="/" className="hover:text-white">{codevora.homeLabel}</a></li>
-          </ul>
           <div className="space-y-3">
-            <p className="font-medium text-[#2fd3bf]">{codevora.contactTitle}</p>
-            <p>{contact.email || "[Email]"}</p>
-            <p>{contact.phone || "[Phone]"}</p>
+            {(contact.email || contact.phone) && <p className="font-medium text-[#2fd3bf]">{codevora.contactTitle}</p>}
+            {contact.email && <p>{contact.email}</p>}
+            {contact.phone && <p>{contact.phone}</p>}
           </div>
           <div className="space-y-3">
             <p className="font-medium text-[#2fd3bf]">Headquarters</p>

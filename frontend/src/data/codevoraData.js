@@ -12,16 +12,12 @@ export const codevora = {
   heroTitle: "Your ideas, built into digital products",
   heroCta: "Get started",
   talkCta: "Let's talk",
-  screenshot: "/brand/mudabbir-reader.png",
-  screenshotAlt: "The Quran reader in Mudabbir, built by Codevora",
-  heroStat: { value: "6,236", label: "ayaat in the Quran reader we built for Mudabbir" },
   heroPoints: ["Websites", "Online stores", "Android and iOS apps", "Chatbots and automation"],
 
   nav: [
     { id: "services", label: "Services" },
     { id: "team", label: "Team" },
     { id: "work", label: "Our Work" },
-    { id: "pricing", label: "Pricing" },
     { id: "contact", label: "Contact" },
   ],
 
@@ -36,15 +32,6 @@ export const codevora = {
     },
   ],
 
-  servicesLead: "Three things we build, for businesses, startups and organisations.",
-  processTitle: "How we work",
-  process: [
-    { title: "Listen", text: "We talk through your idea, your users and what success looks like." },
-    { title: "Design", text: "We sketch the screens and agree on them with you before building." },
-    { title: "Build", text: "We develop in small steps, so you can see progress and give feedback." },
-    { title: "Launch", text: "We test, release and help you get started." },
-  ],
-
   teamTitle: "Our team",
   team: [{ name: "Zain Ali", role: "Lead" }, { name: "Ehtisham Hussain" }, { name: "Waleed Ahmad" }],
 
@@ -56,7 +43,6 @@ export const codevora = {
     {
       id: "mudabbir",
       name: "Mudabbir",
-      summary: "A platform for studying the Quran by subject.",
       about:
         "Mudabbir: Subject Specific Study of Quran al-Hakeem is a university final-year project. It is a web platform for studying the Quran by subject, not only surah by surah.",
       status: "In development",
@@ -74,40 +60,9 @@ export const codevora = {
     },
   ],
 
-  // Everything below in [square brackets] is waiting for real information.
-  // Replace it before this page goes live.
-  empowerTitle: "From first idea to working product",
-  stats: [
-    { value: "[Years]", label: "Experience" },
-    { value: "[Number]", label: "Projects delivered" },
-  ],
-
-  showcaseTitle: "See what we are building",
-  showcaseCta: "Read more",
-
-  pricingTitle: "Pricing plans that grow with your business",
-  billing: { monthly: "Monthly", yearly: "Yearly" },
-  includesLabel: "What you get",
-  planCta: "Pick this plan",
-  plans: ["1", "2", "3"].map((n) => ({
-    name: `[Plan ${n} name]`,
-    monthly: "[Price]",
-    yearly: "[Price]",
-    features: ["[Feature]", "[Feature]", "[Feature]", "[Feature]"],
-    featured: n === "2",
-  })),
-
-  clientsTitle: "What our clients think about our services",
-  quotes: [
-    { text: "[Client quote]", name: "[Client name and company]" },
-    { text: "[Client quote]", name: "[Client name and company]" },
-  ],
-  clientStat: { value: "[Percent]", label: "of clients recommend us" },
-
   ctaTitle: "Ready to work with us?",
 
   // Fill in email and phone when ready; empty values are not shown.
   contactTitle: "Contact us",
   contact: { location: "Islamabad, Pakistan", email: "", phone: "" },
-  homeLabel: "Back to Mudabbir",
 };
