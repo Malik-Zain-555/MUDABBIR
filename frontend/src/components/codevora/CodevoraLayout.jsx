@@ -34,17 +34,19 @@ export default function CodevoraLayout({ title, children }) {
           <a href={CODEVORA_PATH} className={`rounded-sm ${focus}`}>
             <img src={codevora.logo} alt={codevora.name} width="220" height="64" className="-my-3 h-16 w-auto" />
           </a>
-          <nav aria-label="Main" className="flex gap-4 text-sm text-[#14213d]/80 sm:gap-7">
-            {links.map((item) => (
-              <a key={item.id} href={`${CODEVORA_PATH}#${item.id}`} className={`rounded-sm py-1 hover:text-[#1677e8] ${focus}`}>
-                {item.label}
+          <div className="flex items-center gap-7">
+            <nav aria-label="Main" className="flex gap-4 text-sm text-[#14213d]/80 sm:gap-7">
+              {links.map((item) => (
+                <a key={item.id} href={`${CODEVORA_PATH}#${item.id}`} className={`rounded-sm py-1 hover:text-[#1677e8] ${focus}`}>
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+            <div className="hidden md:block">
+              <a href={`${CODEVORA_PATH}#contact`} className={`${button} !px-4 !py-2`}>
+                {codevora.contactTitle}
               </a>
-            ))}
-          </nav>
-          <div className="hidden md:block">
-            <a href={`${CODEVORA_PATH}#contact`} className={`${button} !px-4 !py-2`}>
-              {codevora.contactTitle}
-            </a>
+            </div>
           </div>
         </div>
       </header>
