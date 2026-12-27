@@ -34,7 +34,6 @@ function Column({ title, children }) {
 export default function Footer({ onOpenAuth }) {
   const user = getAuth()?.user ?? null;
   const authLinks = navLinks.filter((l) => l.type === "auth");
-  const year = new Date().getFullYear();
 
   return (
     <footer className="bg-islamic-pattern relative mt-auto text-white">
@@ -110,9 +109,18 @@ export default function Footer({ onOpenAuth }) {
       </div>
 
       <div className="border-t border-white/10">
-        <p className="mx-auto max-w-6xl px-4 py-5 text-sm text-white/60">
-          © {year} {footerUi.team}
-        </p>
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-5 text-sm text-white">
+          <p>
+            {footerUi.team}
+          </p>
+          <img
+            src="/brand/codevora-logo.svg"
+            alt="Codevora logo"
+            width="96"
+            height="28"
+            className="h-7 w-auto rounded bg-white px-1"
+          />
+        </div>
       </div>
     </footer>
   );

@@ -165,7 +165,7 @@ export const footerUi = {
   ],
   accountTitle: "Account",
   myAccount: "My account",
-  team: "Mudabbir Team",
+  team: "Developed by",
 };
 
 // "Mudabbir Statistics" band. Values are counted from the data in StatsCircles,
