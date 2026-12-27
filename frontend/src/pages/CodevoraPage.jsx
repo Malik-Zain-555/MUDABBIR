@@ -1,140 +1,239 @@
-import { Bot, Globe, Smartphone } from "lucide-react";
+import { useState } from "react";
+import { ArrowDownRight, ArrowUpRight, Check } from "lucide-react";
 import CodevoraLayout from "../components/codevora/CodevoraLayout";
-import { card, focus, wrap } from "../components/codevora/styles";
+import { button, focus, heading, panel, wrap } from "../components/codevora/styles";
 import { CODEVORA_PROJECT_PATH, codevora } from "../data/codevoraData";
 
-const SERVICE_ICONS = { web: Globe, mobile: Smartphone, ai: Bot };
-const heading = "text-2xl font-semibold sm:text-3xl";
-const section = "scroll-mt-20 py-16 sm:py-20";
+const section = "scroll-mt-20 border-t border-white/10 py-16 sm:py-24";
 
-// The three things Codevora builds, drawn: a website, a phone app and a chat assistant.
-function Devices() {
+// Numbered rows: the open one is filled with the accent colour.
+function ServiceRows() {
+  const [active, setActive] = useState(codevora.services[0].id);
   return (
-    <div aria-hidden="true" className="relative mx-auto aspect-[5/4] w-full max-w-md">
-      <div className="absolute left-0 top-0 h-[72%] w-[86%] overflow-hidden rounded-2xl bg-[#101a3d]">
-        <div className="flex gap-1.5 px-4 py-3">
-          <span className="h-2 w-2 rounded-full bg-white/30" />
-          <span className="h-2 w-2 rounded-full bg-white/30" />
-          <span className="h-2 w-2 rounded-full bg-white/30" />
+    <ul className="mt-10 border-t border-white/15">
+      {codevora.services.map((service, i) => {
+        const open = active === service.id;
+        const Arrow = open ? ArrowUpRight : ArrowDownRight;
+        return (
+          <li key={service.id} className="border-b border-white/15">
+            <button
+              type="button"
+              aria-expanded={open}
+              onClick={() => setActive(service.id)}
+              onMouseEnter={() => setActive(service.id)}
+              className={`flex w-full items-center gap-5 px-4 py-6 text-left sm:gap-10 ${open ? "bg-[#2fd3bf] text-[#08101f]" : "hover:bg-white/5"} ${focus}`}
+            >
+              <span className="text-lg">0{i + 1}</span>
+              <span className="flex-1">
+                <span className="block text-xl font-medium">{service.title}</span>
+                {open && <span className="mt-2 block max-w-xl text-sm leading-6">{service.text}</span>}
+              </span>
+              <Arrow className="h-6 w-6 shrink-0" aria-hidden="true" />
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function Pricing() {
+  const [yearly, setYearly] = useState(false);
+  const { billing } = codevora;
+  return (
+    <section id="pricing" className={section}>
+      <div className={`${wrap} text-center`}>
+        <h2 className={`${heading} mx-auto max-w-2xl`}>{codevora.pricingTitle}</h2>
+        <div className="mt-6 flex items-center justify-center gap-3 text-sm">
+          <span>{billing.monthly}</span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={yearly}
+            aria-label={billing.yearly}
+            onClick={() => setYearly(!yearly)}
+            className={`h-6 w-11 rounded-full p-1 ${yearly ? "bg-[#2fd3bf]" : "bg-white/20"} ${focus}`}
+          >
+            <span className={`block h-4 w-4 rounded-full bg-white transition-transform ${yearly ? "translate-x-5" : ""}`} />
+          </button>
+          <span>{billing.yearly}</span>
         </div>
-        <div className="mx-4 space-y-3">
-          <div className="h-3 w-2/5 rounded-full bg-white/70" />
-          <div className="h-2 w-3/5 rounded-full bg-white/25" />
-          <div className="grid grid-cols-3 gap-3 pt-3">
-            <div className="h-20 rounded-lg bg-[#0b7d72]" />
-            <div className="h-20 rounded-lg bg-white/10" />
-            <div className="h-20 rounded-lg bg-white/10" />
-          </div>
-        </div>
+        <ul className="mt-10 grid gap-5 text-left md:grid-cols-3">
+          {codevora.plans.map((plan) => (
+            <li key={plan.name} className={`rounded-md p-7 ${plan.featured ? "bg-[#2fd3bf] text-[#08101f]" : panel}`}>
+              <h3 className="text-sm font-medium">{plan.name}</h3>
+              <p className="mt-3 text-4xl font-semibold">{yearly ? plan.yearly : plan.monthly}</p>
+              <p className="mt-6 font-medium">{codevora.includesLabel}</p>
+              <ul className="mt-3 space-y-2 text-sm">
+                {plan.features.map((feature, i) => (
+                  <li key={i} className="flex items-center gap-2">
+                    <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+              <a
+                href="#contact"
+                className={`mt-8 block rounded-sm py-3 text-center text-sm font-semibold ${plan.featured ? "bg-[#08101f] text-white" : "bg-white/10 hover:bg-white/20"} ${focus}`}
+              >
+                {codevora.planCta}
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
-      <div className="absolute bottom-0 right-0 h-[72%] w-[34%] rounded-[1.75rem] border-[6px] border-[#101a3d] bg-white p-3">
-        <div className="mx-auto h-1.5 w-1/3 rounded-full bg-[#101a3d]" />
-        <div className="mt-4 h-2/5 rounded-xl bg-[#d5efea]" />
-        <div className="mt-3 h-2 w-4/5 rounded-full bg-[#101a3d]/20" />
-        <div className="mt-2 h-2 w-3/5 rounded-full bg-[#101a3d]/20" />
-        <div className="mt-4 h-6 rounded-full bg-[#0b7d72]" />
-      </div>
-      <div className="absolute bottom-[6%] left-[8%] w-[46%] space-y-2">
-        <div className="w-4/5 rounded-2xl rounded-bl-sm border border-[#101a3d]/10 bg-white p-3">
-          <div className="h-2 w-4/5 rounded-full bg-[#101a3d]/25" />
-          <div className="mt-2 h-2 w-1/2 rounded-full bg-[#101a3d]/25" />
-        </div>
-        <div className="ml-auto w-3/5 rounded-2xl rounded-br-sm bg-[#0b7d72] p-3">
-          <div className="h-2 w-4/5 rounded-full bg-white/70" />
-        </div>
-      </div>
-    </div>
+    </section>
   );
 }
 
 export default function CodevoraPage() {
+  const { screenshot, screenshotAlt, heroStat, stats, quotes, clientStat } = codevora;
+
   return (
     <CodevoraLayout title={codevora.name}>
-      <section className="bg-[#eef7f5]">
-        <div className={`${wrap} grid items-center gap-12 py-14 lg:grid-cols-[1.15fr_1fr] lg:py-20`}>
-          <div>
-            <h1 className="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl lg:text-[2.75rem] lg:leading-[1.2]">
-              {codevora.headline}
-            </h1>
-            <p className="mt-6 max-w-xl text-lg font-light leading-8 text-[#101a3d]/75">{codevora.intro}</p>
+      <section className={`${wrap} py-14 sm:py-20`}>
+        <h1 className="max-w-4xl text-4xl font-bold uppercase leading-[1.05] sm:text-6xl lg:text-7xl">{codevora.heroTitle}</h1>
+        <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_1.7fr_0.8fr]">
+          <div className="flex flex-col items-start justify-between gap-8">
+            <div>
+              <a href="#contact" className={button}>{codevora.heroCta}</a>
+              <p className="mt-6 text-sm font-light leading-7 text-white/70">{codevora.headline}</p>
+            </div>
+            <div>
+              <p className="text-3xl font-semibold text-[#2fd3bf]">{heroStat.value}</p>
+              <p className="mt-1 text-sm font-light text-white/70">{heroStat.label}</p>
+            </div>
           </div>
-          <Devices />
+          <img src={screenshot} alt={screenshotAlt} width="1280" height="800" className="w-full self-center rounded-md border border-white/20" />
+          <ul className="self-end border-t border-white/15 text-sm">
+            {codevora.heroPoints.map((point) => (
+              <li key={point} className="flex items-center justify-between gap-3 border-b border-white/15 py-4">
+                {point}
+                <ArrowDownRight className="h-4 w-4 shrink-0 text-[#2fd3bf]" aria-hidden="true" />
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
       <section id="services" className={section}>
         <div className={wrap}>
-          <h2 className={heading}>{codevora.servicesTitle}</h2>
-          <ul className="mt-8 grid gap-5 md:grid-cols-3">
-            {codevora.services.map((service) => {
-              const Icon = SERVICE_ICONS[service.id];
-              return (
-                <li key={service.id} className={card}>
-                  <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#101a3d] text-white">
-                    <Icon className="h-7 w-7" aria-hidden="true" />
-                  </span>
-                  <h3 className="mt-5 text-xl font-medium">{service.title}</h3>
-                  <p className="mt-2 font-light leading-7 text-[#101a3d]/75">{service.text}</p>
-                </li>
-              );
-            })}
-          </ul>
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <h2 className={heading}>{codevora.servicesTitle}</h2>
+              <p className="mt-3 font-light text-white/70">{codevora.servicesLead}</p>
+            </div>
+            <a href="#contact" className={button}>{codevora.contactTitle}</a>
+          </div>
+          <ServiceRows />
         </div>
       </section>
 
-      <section className="bg-[#101a3d] py-16 text-white sm:py-20">
+      <section className={section}>
+        <div className={`${wrap} grid gap-10 md:grid-cols-2`}>
+          {/* Waiting for a real photo of the team. */}
+          <div className={`${panel} flex min-h-72 items-center justify-center border-dashed text-sm text-white/50`}>[Team photo]</div>
+          <div>
+            <h2 className={heading}>{codevora.empowerTitle}</h2>
+            <p className="mt-4 font-light leading-7 text-white/70">{codevora.intro}</p>
+            <dl className="mt-8 grid grid-cols-2 gap-4">
+              {stats.map((stat) => (
+                <div key={stat.label} className={`${panel} flex flex-col-reverse p-5`}>
+                  <dt className="mt-2 text-sm font-light text-white/70">{stat.label}</dt>
+                  <dd className="text-3xl font-semibold">{stat.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section className={section}>
         <div className={wrap}>
           <h2 className={heading}>{codevora.processTitle}</h2>
-          <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {codevora.process.map((step, i) => (
-              <li key={step.title} className="border-t-2 border-[#2fb3a4] pt-5">
-                <h3 className="text-xl font-medium">
-                  {i + 1}. {step.title}
-                </h3>
-                <p className="mt-2 font-light leading-7 text-white/75">{step.text}</p>
+              <li key={step.title} className={`${panel} p-6`}>
+                <h3 className="text-lg font-medium text-[#2fd3bf]">{i + 1}. {step.title}</h3>
+                <p className="mt-3 text-sm font-light leading-7 text-white/70">{step.text}</p>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      <section id="team" className={section}>
+      <section id="work" className={section}>
         <div className={wrap}>
-          <h2 className={heading}>{codevora.teamTitle}</h2>
-          <ul className="mt-8 grid gap-5 md:grid-cols-3">
-            {codevora.team.map((member) => (
-              <li key={member.name} className={`${card} items-center text-center`}>
-                <span aria-hidden="true" className="flex h-20 w-20 items-center justify-center rounded-full bg-[#d5efea] text-2xl font-semibold text-[#0b7d72]">
-                  {member.name.split(" ").map((part) => part[0]).join("")}
-                </span>
-                <h3 className="mt-4 text-lg font-medium">{member.name}</h3>
-                {member.role && <p className="mt-1 text-sm font-light text-[#101a3d]/70">{member.role}</p>}
+          <h2 className={heading}>{codevora.workTitle}</h2>
+          <ul className="mt-10 grid gap-5 md:grid-cols-3">
+            {codevora.projects.map((project) => (
+              <li key={project.id} className={`${panel} p-6`}>
+                <div className="flex items-start justify-between gap-4">
+                  <h3 className="text-xl font-medium">{project.name}</h3>
+                  <a
+                    href={`${CODEVORA_PROJECT_PATH}?projectId=${project.id}`}
+                    className={`rounded-sm text-sm font-medium text-[#2fd3bf] underline underline-offset-4 hover:text-white ${focus}`}
+                  >
+                    {codevora.detailsLabel}
+                    <span className="sr-only"> about {project.name}</span>
+                  </a>
+                </div>
+                <p className="mt-3 text-sm font-light leading-7 text-white/70">{project.summary}</p>
               </li>
             ))}
           </ul>
         </div>
       </section>
 
-      <section id="work" className={`${section} bg-[#eef7f5]`}>
+      <section id="team" className={section}>
         <div className={wrap}>
-          <h2 className={heading}>{codevora.workTitle}</h2>
-          <ul className="mt-8 grid gap-5 md:grid-cols-3">
-            {codevora.projects.map((project) => (
-              <li key={project.id} className={card}>
-                <div className="flex items-start justify-between gap-4">
-                  <h3 className="text-xl font-medium">{project.name}</h3>
-                  <a
-                    href={`${CODEVORA_PROJECT_PATH}?projectId=${project.id}`}
-                    className={`rounded text-sm font-semibold text-[#0b7d72] underline underline-offset-4 hover:text-[#101a3d] ${focus}`}
-                  >
-                    {codevora.detailsLabel}
-                    <span className="sr-only"> about {project.name}</span>
-                  </a>
+          <h2 className={heading}>{codevora.teamTitle}</h2>
+          <ul className="mt-10 grid gap-5 md:grid-cols-3">
+            {codevora.team.map((member) => (
+              <li key={member.name} className={`${panel} flex items-center gap-4 p-6`}>
+                <span aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-sm bg-[#2fd3bf] text-lg font-semibold text-[#08101f]">
+                  {member.name.split(" ").map((part) => part[0]).join("")}
+                </span>
+                <div>
+                  <h3 className="font-medium">{member.name}</h3>
+                  {member.role && <p className="text-sm font-light text-white/60">{member.role}</p>}
                 </div>
-                <p className="mt-3 font-light leading-7 text-[#101a3d]/75">{project.summary}</p>
               </li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      <Pricing />
+
+      <section className={section}>
+        <div className={wrap}>
+          <h2 className={`${heading} mx-auto max-w-2xl text-center`}>{codevora.clientsTitle}</h2>
+          <div className="mt-10 grid gap-5 md:grid-cols-3">
+            {quotes.map((quote, i) => (
+              <figure key={i} className={`flex min-h-44 flex-col justify-between rounded-md p-6 ${i === 0 ? "bg-[#2fd3bf] text-[#08101f]" : panel}`}>
+                <blockquote className="text-lg">{quote.text}</blockquote>
+                <figcaption className="mt-6 text-sm opacity-70">{quote.name}</figcaption>
+              </figure>
+            ))}
+            <div className={`${panel} flex min-h-44 flex-col justify-between p-6`}>
+              <p className="text-4xl font-semibold text-[#2fd3bf]">{clientStat.value}</p>
+              <p className="mt-6 text-sm text-white/70">{clientStat.label}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className={section}>
+        <div className={`${wrap} grid items-center gap-10 md:grid-cols-[1fr_1.3fr]`}>
+          <div>
+            <h2 className={heading}>{codevora.showcaseTitle}</h2>
+            <p className="mt-4 font-light leading-7 text-white/70">{codevora.projects[0].about}</p>
+            <a href={`${CODEVORA_PROJECT_PATH}?projectId=${codevora.projects[0].id}`} className={`mt-8 ${button}`}>
+              {codevora.showcaseCta}
+            </a>
+          </div>
+          <img src={screenshot} alt="" width="1280" height="800" className="w-full rounded-md border border-white/20" />
         </div>
       </section>
     </CodevoraLayout>

@@ -9,15 +9,15 @@ function readProject() {
   return codevora.projects.find((project) => project.id === id) ?? null;
 }
 
-const button = `inline-block rounded-full px-6 py-3 text-sm font-semibold ${focus}`;
+const button = `inline-block rounded-sm px-6 py-3 text-sm font-semibold ${focus}`;
 
 function List({ title, items }) {
   return (
     <div>
       <h2 className="text-xl font-semibold">{title}</h2>
-      <ul className="mt-4 space-y-3 font-light leading-7 text-[#101a3d]/80">
+      <ul className="mt-4 space-y-3 font-light leading-7 text-white/75">
         {items.map((item) => (
-          <li key={item} className="border-l-2 border-[#0b7d72] pl-4">
+          <li key={item} className="border-l-2 border-[#2fd3bf] pl-4">
             {item}
           </li>
         ))}
@@ -29,7 +29,7 @@ function List({ title, items }) {
 export default function CodevoraProjectPage() {
   const [project] = useState(readProject);
   const back = (
-    <a href={`${CODEVORA_PATH}#work`} className={`${button} border border-[#101a3d]/20 hover:bg-white`}>
+    <a href={`${CODEVORA_PATH}#work`} className={`${button} border border-white/30 hover:bg-white/10`}>
       {codevora.backToWork}
     </a>
   );
@@ -47,13 +47,13 @@ export default function CodevoraProjectPage() {
 
   return (
     <CodevoraLayout title={`${project.name} | ${codevora.name}`}>
-      <section className="bg-[#eef7f5]">
+      <section className="border-b border-white/10 bg-[#111934]">
         <div className={`${wrap} py-14 sm:py-20`}>
           <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">{project.name}</h1>
-          <p className="mt-4 text-sm font-medium text-[#0b7d72]">{project.status}</p>
-          <p className="mt-4 max-w-2xl text-lg font-light leading-8 text-[#101a3d]/80">{project.about}</p>
+          <p className="mt-4 text-sm font-medium text-[#2fd3bf]">{project.status}</p>
+          <p className="mt-4 max-w-2xl text-lg font-light leading-8 text-white/75">{project.about}</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href={project.href} className={`${button} bg-[#101a3d] text-white hover:bg-[#0b7d72]`}>
+            <a href={project.href} className={`${button} bg-[#2fd3bf] text-[#08101f] hover:bg-white`}>
               {project.cta}
             </a>
             {back}
@@ -70,7 +70,7 @@ export default function CodevoraProjectPage() {
         <h2 className="text-xl font-semibold">Built with</h2>
         <ul className="mt-4 flex flex-wrap gap-3">
           {project.stack.map((tool) => (
-            <li key={tool} className="rounded-full bg-[#eef7f5] px-4 py-2 text-sm">
+            <li key={tool} className="rounded-sm border border-white/15 px-4 py-2 text-sm">
               {tool}
             </li>
           ))}

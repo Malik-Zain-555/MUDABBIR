@@ -5,14 +5,23 @@ export const CODEVORA_PROJECT_PATH = "/codevora/project";
 
 export const codevora = {
   name: "Codevora",
-  logo: "/brand/codevora-logo.svg",
+  logo: "/brand/codevora-logo-dark.svg",
   headline: "A university-based software firm in Islamabad that builds websites, mobile apps and AI-powered solutions.",
   intro:
     "We help businesses, startups and organisations turn their ideas into modern, reliable and easy-to-use digital products.",
+  heroTitle: "Your ideas, built into digital products",
+  heroCta: "Get started",
+  talkCta: "Let's talk",
+  screenshot: "/brand/mudabbir-reader.png",
+  screenshotAlt: "The Quran reader in Mudabbir, built by Codevora",
+  heroStat: { value: "6,236", label: "ayaat in the Quran reader we built for Mudabbir" },
+  heroPoints: ["Websites", "Online stores", "Android and iOS apps", "Chatbots and automation"],
+
   nav: [
     { id: "services", label: "Services" },
     { id: "team", label: "Team" },
     { id: "work", label: "Our Work" },
+    { id: "pricing", label: "Pricing" },
     { id: "contact", label: "Contact" },
   ],
 
@@ -27,6 +36,7 @@ export const codevora = {
     },
   ],
 
+  servicesLead: "Three things we build, for businesses, startups and organisations.",
   processTitle: "How we work",
   process: [
     { title: "Listen", text: "We talk through your idea, your users and what success looks like." },
@@ -63,6 +73,38 @@ export const codevora = {
       cta: "Visit Mudabbir",
     },
   ],
+
+  // Everything below in [square brackets] is waiting for real information.
+  // Replace it before this page goes live.
+  empowerTitle: "From first idea to working product",
+  stats: [
+    { value: "[Years]", label: "Experience" },
+    { value: "[Number]", label: "Projects delivered" },
+  ],
+
+  showcaseTitle: "See what we are building",
+  showcaseCta: "Read more",
+
+  pricingTitle: "Pricing plans that grow with your business",
+  billing: { monthly: "Monthly", yearly: "Yearly" },
+  includesLabel: "What you get",
+  planCta: "Pick this plan",
+  plans: ["1", "2", "3"].map((n) => ({
+    name: `[Plan ${n} name]`,
+    monthly: "[Price]",
+    yearly: "[Price]",
+    features: ["[Feature]", "[Feature]", "[Feature]", "[Feature]"],
+    featured: n === "2",
+  })),
+
+  clientsTitle: "What our clients think about our services",
+  quotes: [
+    { text: "[Client quote]", name: "[Client name and company]" },
+    { text: "[Client quote]", name: "[Client name and company]" },
+  ],
+  clientStat: { value: "[Percent]", label: "of clients recommend us" },
+
+  ctaTitle: "Ready to work with us?",
 
   // Fill in email and phone when ready; empty values are not shown.
   contactTitle: "Contact us",
