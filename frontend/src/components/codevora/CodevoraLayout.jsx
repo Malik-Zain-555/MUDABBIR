@@ -22,18 +22,18 @@ export default function CodevoraLayout({ title, children }) {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="relative isolate flex min-h-screen flex-col overflow-x-clip bg-[#0a0f22] text-white" style={{ fontFamily: "Lexend, sans-serif" }}>
+    <div className="relative isolate flex min-h-screen flex-col overflow-x-clip bg-[#f7faff] text-[#14213d]" style={{ fontFamily: "Lexend, sans-serif" }}>
       <link rel="stylesheet" href={FONT_URL} precedence="default" />
       <Background />
 
-      <header className="sticky top-0 z-20 border-b border-white/15 bg-[#111934]">
+      <header className="sticky top-0 z-20 border-b border-[#e3eefc] bg-white/95 backdrop-blur">
         <div className={`${wrap} flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3`}>
           <a href={CODEVORA_PATH} className={`rounded-sm ${focus}`}>
             <img src={codevora.logo} alt={codevora.name} width="220" height="64" className="-my-3 h-16 w-auto" />
           </a>
-          <nav aria-label="Main" className="flex gap-4 text-sm text-white/80 sm:gap-7">
+          <nav aria-label="Main" className="flex gap-4 text-sm text-[#14213d]/80 sm:gap-7">
             {links.map((item) => (
-              <a key={item.id} href={`${CODEVORA_PATH}#${item.id}`} className={`rounded-sm py-1 hover:text-[#2fd3bf] ${focus}`}>
+              <a key={item.id} href={`${CODEVORA_PATH}#${item.id}`} className={`rounded-sm py-1 hover:text-[#1677e8] ${focus}`}>
                 {item.label}
               </a>
             ))}
@@ -48,32 +48,32 @@ export default function CodevoraLayout({ title, children }) {
 
       <main className="flex-1">{children}</main>
 
-      <footer id="contact" className="scroll-mt-24 border-t border-white/15">
-        <div className={`${wrap} flex flex-wrap items-center justify-between gap-6 border-b border-white/10 py-12`}>
+      <footer id="contact" className="scroll-mt-24 border-t border-[#d6e6fb] bg-[#eaf3fe]">
+        <div className={`${wrap} flex flex-wrap items-center justify-between gap-6 border-b border-[#d6e6fb] py-12`}>
           <h2 className={`${heading} max-w-md`}>{codevora.ctaTitle}</h2>
           {contact.email && (
             <a href={`mailto:${contact.email}`} className={button}>{codevora.talkCta}</a>
           )}
         </div>
-        <div className={`${wrap} grid gap-10 py-10 text-sm font-light text-white/70 sm:grid-cols-3`}>
+        <div className={`${wrap} grid gap-10 py-10 text-sm font-light text-[#14213d]/70 sm:grid-cols-3`}>
           <ul className="space-y-3">
             {links.map((item) => (
               <li key={item.id}>
-                <a href={`${CODEVORA_PATH}#${item.id}`} className="hover:text-white">{item.label}</a>
+                <a href={`${CODEVORA_PATH}#${item.id}`} className="hover:text-[#1677e8]">{item.label}</a>
               </li>
             ))}
           </ul>
           <div className="space-y-3">
-            {(contact.email || contact.phone) && <p className="font-medium text-[#2fd3bf]">{codevora.contactTitle}</p>}
+            {(contact.email || contact.phone) && <p className="font-medium text-[#1677e8]">{codevora.contactTitle}</p>}
             {contact.email && <p>{contact.email}</p>}
             {contact.phone && <p>{contact.phone}</p>}
           </div>
           <div className="space-y-3">
-            <p className="font-medium text-[#2fd3bf]">Headquarters</p>
+            <p className="font-medium text-[#1677e8]">Headquarters</p>
             <p>{contact.location}</p>
           </div>
         </div>
-        <p className={`${wrap} border-t border-white/10 py-5 text-sm font-light text-white/50`}>{codevora.name}</p>
+        <p className={`${wrap} border-t border-[#d6e6fb] py-5 text-sm font-light text-[#14213d]/55`}>{codevora.name}</p>
       </footer>
     </div>
     </MotionConfig>

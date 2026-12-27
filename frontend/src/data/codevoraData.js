@@ -5,12 +5,15 @@ export const CODEVORA_PROJECT_PATH = "/codevora/project";
 
 export const codevora = {
   name: "Codevora",
-  logo: "/brand/codevora-logo-dark.svg",
+  logo: "/brand/codevora-logo-blue.svg",
   headline: "A university-based software firm in Islamabad that builds websites, mobile apps and AI-powered solutions.",
   intro:
     "We help businesses, startups and organisations turn their ideas into modern, reliable and easy-to-use digital products.",
-  heroTitle: "Your ideas, built into digital products",
-  heroCta: "Get started",
+  heroLabel: "Software company",
+  heroTitle: "Your ideas, built into",
+  heroWords: ["digital products", "websites", "mobile apps", "AI solutions"],
+  heroCta: "Get in touch",
+  learnMore: "Learn more",
   talkCta: "Let's talk",
   nav: [
     { id: "services", label: "Services" },
@@ -53,7 +56,6 @@ export const codevora = {
       name: "Waleed Ahmad",
       role: "Developer",
       photo: "/brand/team/waleed-ahmad.png",
-      zoom: true, // full-length photo: crop closer
       degree: "BS Computer Science",
       university: "Riphah International University, Islamabad",
       phone: "+92 312 5494970",
@@ -80,7 +82,9 @@ export const codevora = {
     },
   ],
 
+  profilesTitle: "Developer's profile",
   supervisorTitle: "Project supervisor",
+  membersTitle: "Team members",
   contributionsLabel: "Contributions",
 
   workTitle: "Our work",
