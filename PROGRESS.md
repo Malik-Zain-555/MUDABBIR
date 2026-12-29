@@ -2,7 +2,7 @@
 
 What is done, what is open and what comes next. For what the project is, see [`PROJECT.md`](PROJECT.md).
 
-**Last updated:** 2026-12-27
+**Last updated:** 2026-12-29
 
 **Next milestone:** FYP Part 1 progress presentation, expected between 30 Dec 2026 and 10 Jan 2027 (exact date not confirmed).
 
@@ -78,6 +78,7 @@ Newest first. One row per merged PR or notable change. PR dates are GitHub merge
 
 | Date | Change | PR |
 |---|---|---|
+| 2026-12-29 | Angels summary no longer mentions the internal research sheet | |
 | 2026-12-27 | English, Urdu and Arabic summaries for all six subjects (mock data) | |
 | 2026-12-27 | Codevora company page at `/codevora` with project detail pages, opened from the footer logo | |
 | 2026-12-27 | Landing page footer shows Codevora, the company name, with its logo | |
