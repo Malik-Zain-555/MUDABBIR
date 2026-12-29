@@ -79,6 +79,8 @@ Newest first. One row per merged PR or notable change. PR dates are GitHub merge
 | Date | Change | PR |
 |---|---|---|
 | 2026-12-27 | English, Urdu and Arabic summaries for all six subjects (mock data) | |
+| 2026-12-27 | Codevora company page at `/codevora` with project detail pages, opened from the footer logo | |
+| 2026-12-27 | Landing page footer shows Codevora, the company name, with its logo | |
 | 2026-12-22 | Project documents split into `PROJECT.md`, `PROGRESS.md` and `DESIGN.md`; shorter `CLAUDE.md` | |
 | 2026-12-17 | Better navbar dropdowns; Subjects, MCC and Khutbaat list pages | 35 |
 | 2026-12-11 | Navbar quick-link panels, photo hero, landing redesign | 33 |

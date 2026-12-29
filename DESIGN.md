@@ -111,6 +111,7 @@ Use Tailwind first. Only two page stylesheets exist, for things Tailwind can't r
 
 | Decision | Reason |
 |---|---|
+| `/codevora` does not follow this design system | It is a standalone company page, with its own header, footer, colours and font |
 | The navbar is a solid white bar with a thin emerald top strip | A dark floating bar and a floating glass bar were both tried and reverted. Agree on it before restyling the bar |
 | Landing sections are light: a photo, the Arabic name, a title, one line and a button | Cards full of numbers and lists were too much. Details belong on `/subjects`, `/mcc` and `/khutbaat` |
 | Photos in `public/hero/` keep their credits | Their CC BY and CC BY-SA licences require it. Credits are stored with `services` in `data/landingData.js` |
