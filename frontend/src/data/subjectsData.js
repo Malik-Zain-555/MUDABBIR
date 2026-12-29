@@ -288,11 +288,11 @@ export const subjectSummaries = [
   {
     summaryId: 2,
     summaryText:
-      "الإيمان بالملائكة من أركان الإيمان مع الإيمان بالله وكتبه ورسله واليوم الآخر، ومن يكفر بها فقد ضل ضلالًا بعيدًا (4:136). وتربط الورقة أيضًا بين الملائكة وليلة القدر، وفي الآية المتاحة هنا أن القرآن أُنزل في تلك الليلة (97:1).",
+      "الإيمان بالملائكة من أركان الإيمان مع الإيمان بالله وكتبه ورسله واليوم الآخر، ومن يكفر بها فقد ضل ضلالًا بعيدًا (4:136). وترتبط الملائكة أيضًا بليلة القدر، وهي الليلة التي أُنزل فيها القرآن (97:1).",
     summaryEng:
-      "Belief in the angels is part of faith, together with belief in Allah, His Books, His Messengers and the Last Day; whoever denies these has strayed far (4:136). The sheet also links the angels to the Night of Qadr, and the text available here records that the Quran was sent down on that night (97:1).",
+      "Belief in the angels is part of faith, together with belief in Allah, His Books, His Messengers and the Last Day; whoever denies these has strayed far (4:136). The angels are also linked to the Night of Qadr, the night on which the Quran was sent down (97:1).",
     summaryUrdu:
-      "فرشتوں پر ایمان، اللہ، اس کی کتابوں، رسولوں اور یومِ آخرت پر ایمان کے ساتھ ایمان کا حصہ ہے، اور ان کا انکار کرنے والا دور کی گمراہی میں جا پڑا (4:136)۔ شیٹ میں فرشتوں کا تعلق شبِ قدر سے بھی بتایا گیا ہے، اور یہاں دستیاب آیت کے مطابق قرآن اسی رات نازل کیا گیا (97:1)۔",
+      "فرشتوں پر ایمان، اللہ، اس کی کتابوں، رسولوں اور یومِ آخرت پر ایمان کے ساتھ ایمان کا حصہ ہے، اور ان کا انکار کرنے والا دور کی گمراہی میں جا پڑا (4:136)۔ فرشتوں کا تعلق شبِ قدر سے بھی ہے، جس رات قرآن نازل کیا گیا (97:1)۔",
     createdAt: "2026-12-27T00:00:00Z",
   },
   {
