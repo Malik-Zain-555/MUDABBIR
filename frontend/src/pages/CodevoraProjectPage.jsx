@@ -5,7 +5,7 @@ import TeamCards, { ContactLinks } from "../components/codevora/TeamCards";
 import { focus, heading, panel, wrap } from "../components/codevora/styles";
 import { CODEVORA_PATH, codevora } from "../data/codevoraData";
 
-// /codevora/project?projectId=mudabbir -> one project
+// /trio-ai/project?projectId=mudabbir -> one project
 function readProject() {
   const id = new URLSearchParams(window.location.search).get("projectId");
   return codevora.projects.find((project) => project.id === id) ?? null;

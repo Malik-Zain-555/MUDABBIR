@@ -2,6 +2,7 @@ import { ArrowUpRight, Check } from "lucide-react";
 import CodevoraLayout from "../components/codevora/CodevoraLayout";
 import Hero from "../components/codevora/Hero";
 import Panel from "../components/codevora/Panel";
+import PhotoCarousel from "../components/codevora/PhotoCarousel";
 import ServiceCards from "../components/codevora/ServiceCards";
 import TeamCards from "../components/codevora/TeamCards";
 import { focus, heading, panel } from "../components/codevora/styles";
@@ -52,16 +53,17 @@ export default function CodevoraPage() {
   return (
     <CodevoraLayout title={codevora.name}>
       <Hero />
+      <PhotoCarousel />
 
-      <Panel id="services" tone="bg-[#eaf3fe]">
-        <h2 className={heading}>{codevora.servicesTitle}</h2>
-        <p className="mt-3 max-w-2xl font-light text-[#14213d]/70">{codevora.intro}</p>
+      <Panel id="services" tone="bg-[#eaf3fe]" compact>
+        <h2 className={`text-center ${heading}`}>{codevora.servicesTitle}</h2>
+        <p className="mx-auto mt-3 max-w-2xl text-center font-light text-[#14213d]/70">{codevora.intro}</p>
         <ServiceCards />
       </Panel>
 
-      <Panel id="work">
+      <Panel id="work" compact>
         <h2 className={heading}>{codevora.workTitle}</h2>
-        <ul className="mt-10 space-y-6">
+        <ul className="mt-6 space-y-6">
           {codevora.projects.map((project) => (
             <ProjectCard key={project.id} project={project} />
           ))}

@@ -1,11 +1,11 @@
-// Text for the company pages at /codevora and /codevora/project.
+// Text for the company pages at /trio-ai and /trio-ai/project.
 
-export const CODEVORA_PATH = "/codevora";
-export const CODEVORA_PROJECT_PATH = "/codevora/project";
+export const CODEVORA_PATH = "/trio-ai";
+export const CODEVORA_PROJECT_PATH = "/trio-ai/project";
 
 export const codevora = {
-  name: "Codevora",
-  logo: "/brand/codevora-logo-blue.svg",
+  name: "Trio AI Solutions",
+  logo: "/brand/trio-ai-solutions-logo.svg",
   headline: "A university-based software firm in Islamabad that builds websites, mobile apps, databases and AI-powered solutions.",
   intro:
     "We help businesses, startups and organisations turn their ideas into modern, reliable and easy-to-use digital products.",
@@ -18,6 +18,25 @@ export const codevora = {
     { id: "ai", word: "AI solutions", caption: "AI solutions" },
     { id: "db", word: "databases", caption: "Database design and handling" },
   ],
+  // One photo per service, used by the carousel and the service cards. Openly
+  // licensed (CC0), so no credit is needed.
+  photos: {
+    web: { src: "/company/web.jpg", alt: "A designer working on a website at a desk" },
+    mobile: { src: "/company/mobile.jpg", alt: "A smartphone showing a screen full of apps" },
+    ai: { src: "/company/ai.jpg", alt: "A service robot holding a tablet" },
+    db: { src: "/company/db.jpg", alt: "A woman with a laptop beside server racks" },
+  },
+  carouselLabel: "Our services in pictures",
+  previousLabel: "Previous picture",
+  nextLabel: "Next picture",
+  // The first of the service cards: our own project.
+  projectCard: {
+    projectId: "mudabbir",
+    title: "Mudabbir",
+    text: "Our project: a web platform for studying the Quran by subject.",
+    logo: "/brand/mudabbir-emblem.png",
+    photo: "/hero/subject-study-1.jpg",
+  },
   heroCta: "Get in touch",
   learnMore: "Learn more",
   talkCta: "Let's talk",

@@ -35,7 +35,7 @@ function Slide({ text, className }) {
   );
 }
 
-// The first screen: it fills the window below the header.
+// The first screen: the headline beside a large panel holding the animation.
 export default function Hero() {
   const slide = codevora.heroSlides[useSlide(codevora.heroSlides.length)];
   return (
@@ -43,14 +43,14 @@ export default function Hero() {
       variants={heroContainer}
       initial="hidden"
       animate="show"
-      className="flex min-h-[calc(100svh-4rem)] items-center pb-16 pt-10"
+      className="pb-8 pt-8"
     >
-      <div className={`${wrap} grid items-center gap-10 lg:grid-cols-2 lg:gap-16`}>
+      <div className={`${wrap} grid items-center gap-8 lg:grid-cols-[1fr_1.2fr] lg:gap-12`}>
         <div>
           <motion.p variants={fadeUp} className="border-l-2 border-[#9cc9f5] pl-5 text-sm font-semibold tracking-wide">
             {codevora.heroLabel}
           </motion.p>
-          <motion.h1 variants={fadeUp} className="mt-5 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl lg:text-[3.5rem]">
+          <motion.h1 variants={fadeUp} className="mt-5 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
             {codevora.heroTitle}
             <Slide text={slide.word} className="text-[#1677e8]" />
           </motion.h1>
@@ -66,9 +66,9 @@ export default function Hero() {
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
           </motion.a>
         </div>
-        <motion.div variants={fadeUp} className="w-full text-center">
+        <motion.div variants={fadeUp} className="w-full rounded-3xl border border-[#d6e6fb] bg-white p-4 text-center shadow-2xl shadow-[#1677e8]/15 sm:p-6">
           <HeroShapes formation={slide.id} />
-          <Slide text={slide.caption} className="mt-4 text-xl font-semibold text-[#14213d]/60" />
+          <Slide text={slide.caption} className="mt-3 text-xl font-semibold text-[#14213d]/60" />
         </motion.div>
       </div>
     </motion.section>
