@@ -27,13 +27,6 @@ Update it in the same PR as the work:
 - Shared design system
 - Subject research: The Angels, Ar-Risalah
 
-### Open pull requests
-
-| PR | What | Author |
-|---|---|---|
-| [MUDABBIR#39](https://github.com/Malik-Zain-555/MUDABBIR/pull/39) | Colour theme switch: green, blue, purple, brown | Ehtisham |
-| [MUDABBIR#37](https://github.com/Malik-Zain-555/MUDABBIR/pull/37) | Faster landing page carousel | Ehtisham |
-
 ### Not started
 
 | Issue | What | Owner |
@@ -50,7 +43,6 @@ Update it in the same PR as the work:
 
 ### Before the Part 1 presentation
 
-- [ ] Review and merge the two open PRs
 - [ ] Team showcase (issues 9 to 13, in order)
 - [ ] Research for the other four subjects: Tawheed, As-Suhuf, Al-Akhirah, Al-Qadr
 - [ ] Bring the progress slides and project report up to date and add them to `docs/`
@@ -78,7 +70,7 @@ Newest first. One row per merged PR or notable change. PR dates are GitHub merge
 
 | Date | Change | PR |
 |---|---|---|
-| 2026-12-31 | Company renamed to Trio AI Solutions (page now at `/trio-ai`); photo carousel, five service cards and tighter spacing | |
+| 2026-12-31 | Company renamed to TrioAI Solutions (page now at `/trio-ai`); photo carousel and five service cards | |
 | 2026-12-29 | Angels summary no longer mentions the internal research sheet | |
 | 2026-12-27 | English, Urdu and Arabic summaries for all six subjects (mock data) | |
 | 2026-12-27 | Codevora company page at `/codevora` with project detail pages, opened from the footer logo | |

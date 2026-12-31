@@ -4,7 +4,7 @@ export const CODEVORA_PATH = "/trio-ai";
 export const CODEVORA_PROJECT_PATH = "/trio-ai/project";
 
 export const codevora = {
-  name: "Trio AI Solutions",
+  name: "TrioAI Solutions",
   logo: "/brand/trio-ai-solutions-logo.svg",
   headline: "A university-based software firm in Islamabad that builds websites, mobile apps, databases and AI-powered solutions.",
   intro:

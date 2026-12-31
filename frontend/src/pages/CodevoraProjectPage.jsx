@@ -31,7 +31,7 @@ function List({ title, items }) {
 // One card for everyone behind the project: the supervisor, then the team.
 function Profiles({ supervisor }) {
   return (
-    <Panel tone="bg-[#eaf3fe]">
+    <Panel>
       <div className={`p-6 sm:p-10 ${panel}`}>
         <h2 className={heading}>{codevora.profilesTitle}</h2>
 

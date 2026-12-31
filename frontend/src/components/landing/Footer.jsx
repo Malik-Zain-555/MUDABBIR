@@ -117,8 +117,8 @@ export default function Footer({ onOpenAuth }) {
           <a href={CODEVORA_PATH} className={`rounded ${focusLight}`}>
             <img
               src="/brand/trio-ai-solutions-logo.svg"
-              alt="Trio AI Solutions"
-              width="155"
+              alt="TrioAI Solutions"
+              width="148"
               height="28"
               className="h-7 w-auto rounded bg-white px-2"
             />

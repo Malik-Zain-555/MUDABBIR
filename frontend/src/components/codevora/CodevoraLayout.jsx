@@ -29,7 +29,7 @@ export default function CodevoraLayout({ title, children }) {
       <link rel="stylesheet" href={FONT_URL} precedence="default" />
       <Background />
 
-      <header className="sticky top-0 z-20 border-b border-[#e3eefc] bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-20 bg-[#f7faff]/95 backdrop-blur">
         <div className={`${wrap} flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3`}>
           <a href={CODEVORA_PATH} className={`rounded-sm ${focus}`}>
             <img src={codevora.logo} alt={codevora.name} width="220" height="64" className="-my-3 h-16 w-auto" />
@@ -53,8 +53,8 @@ export default function CodevoraLayout({ title, children }) {
 
       <main className="flex-1">{children}</main>
 
-      <footer id="contact" className="scroll-mt-24 border-t border-[#d6e6fb] bg-[#eaf3fe]">
-        <div className={`${wrap} flex flex-wrap items-center justify-between gap-6 border-b border-[#d6e6fb] py-12`}>
+      <footer id="contact" className="scroll-mt-24">
+        <div className={`${wrap} flex flex-wrap items-center justify-between gap-6 py-12`}>
           <h2 className={`${heading} max-w-md`}>{codevora.ctaTitle}</h2>
           <TalkButton />
         </div>
@@ -95,8 +95,11 @@ export default function CodevoraLayout({ title, children }) {
           />
         </div>
 
-        <div className={`${wrap} flex flex-wrap items-center justify-between gap-4 border-t border-[#d6e6fb] py-5 text-sm text-[#14213d]/60`}>
-          <p>{codevora.name}</p>
+        <div className={`${wrap} flex flex-wrap items-center justify-between gap-4 py-5 text-sm text-[#14213d]/60`}>
+          <p className="font-semibold">
+            <span className="text-[#14213d]">{codevora.name.split(" ")[0]}</span>{" "}
+            <span className="text-[#1677e8]">{codevora.name.split(" ")[1]}</span>
+          </p>
           <ul className="flex gap-6">
             {links.map((item) => (
               <li key={item.id}>

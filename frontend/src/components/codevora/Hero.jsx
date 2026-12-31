@@ -1,21 +1,23 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { fadeUp, heroContainer } from "../ui/motion";
 import { codevora } from "../../data/codevoraData";
 import HeroShapes from "./HeroShapes";
 import { focus, wrap } from "./styles";
 
 // Steps through the slides, unless the visitor asked for reduced motion.
+// Choosing a slide by hand starts the wait again.
 function useSlide(count) {
   const [index, setIndex] = useState(0);
   const still = useReducedMotion();
   useEffect(() => {
     if (still) return;
-    const timer = setInterval(() => setIndex((i) => (i + 1) % count), 2800);
-    return () => clearInterval(timer);
-  }, [count, still]);
-  return index;
+    const timer = setTimeout(() => setIndex((index + 1) % count), 3500);
+    return () => clearTimeout(timer);
+  }, [index, count, still]);
+  const move = (by) => setIndex((index + by + count) % count);
+  return [index, move];
 }
 
 function Slide({ text, className }) {
@@ -35,18 +37,26 @@ function Slide({ text, className }) {
   );
 }
 
-// The first screen: the headline beside a large panel holding the animation.
+const arrow = `absolute top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#14213d] shadow-md transition-colors hover:text-[#1677e8] ${focus}`;
+
+// The first screen: it fills the window below the header. The headline is
+// beside a carousel of photos, one for each service.
 export default function Hero() {
-  const slide = codevora.heroSlides[useSlide(codevora.heroSlides.length)];
+  const [index, move] = useSlide(codevora.heroSlides.length);
+  const slide = codevora.heroSlides[index];
+  const photo = codevora.photos[slide.id];
   return (
     <motion.section
       variants={heroContainer}
       initial="hidden"
       animate="show"
-      className="pb-8 pt-8"
+      className="flex min-h-[calc(100svh-4rem)] items-center py-8"
     >
       <div className={`${wrap} grid items-center gap-8 lg:grid-cols-[1fr_1.2fr] lg:gap-12`}>
         <div>
+          <motion.div variants={fadeUp} className="mb-5">
+            <HeroShapes formation={slide.id} />
+          </motion.div>
           <motion.p variants={fadeUp} className="border-l-2 border-[#9cc9f5] pl-5 text-sm font-semibold tracking-wide">
             {codevora.heroLabel}
           </motion.p>
@@ -66,9 +76,33 @@ export default function Hero() {
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
           </motion.a>
         </div>
-        <motion.div variants={fadeUp} className="w-full rounded-3xl border border-[#d6e6fb] bg-white p-4 text-center shadow-2xl shadow-[#1677e8]/15 sm:p-6">
-          <HeroShapes formation={slide.id} />
-          <Slide text={slide.caption} className="mt-3 text-xl font-semibold text-[#14213d]/60" />
+        <motion.div
+          variants={fadeUp}
+          aria-roledescription="carousel"
+          aria-label={codevora.carouselLabel}
+          className="relative aspect-[4/3] w-full overflow-hidden rounded-3xl shadow-2xl shadow-[#1677e8]/20 lg:aspect-auto lg:h-[min(72vh,36rem)]"
+        >
+          <AnimatePresence initial={false}>
+            <motion.img
+              key={slide.id}
+              src={photo.src}
+              alt={photo.alt}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.6 }}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          </AnimatePresence>
+          <p className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#14213d] to-transparent px-6 pb-5 pt-16 text-center text-xl font-semibold text-white">
+            {slide.caption}
+          </p>
+          <button type="button" className={`${arrow} left-4`} aria-label={codevora.previousLabel} onClick={() => move(-1)}>
+            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <button type="button" className={`${arrow} right-4`} aria-label={codevora.nextLabel} onClick={() => move(1)}>
+            <ChevronRight className="h-5 w-5" aria-hidden="true" />
+          </button>
         </motion.div>
       </div>
     </motion.section>
