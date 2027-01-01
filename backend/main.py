@@ -490,6 +490,16 @@ def auth_google(body: GoogleIn):
                     # Link Google to the existing account. Google has verified the
                     # email, so no code is needed. Only a learner becomes ACTIVE;
                     # a scholar still waits for an admin.
+                    # If the code was never entered, someone else may have made this
+                    # account with this email, so their password must stop working.
+                    if email_pending(cursor, row[0]):
+                        cursor.execute(
+                            "UPDATE users SET password = :password, authProvider = 'GOOGLE', googleSub = :sub "
+                            "WHERE userId = :userId",
+                            password=password_hash.hash(secrets.token_urlsafe(32)),
+                            sub=sub,
+                            userId=row[0],
+                        )
                     cursor.execute(
                         "UPDATE users SET googleSub = :sub, accountStatus = CASE "
                         "WHEN accountStatus = 'PENDING' AND role = 'LEARNER' THEN 'ACTIVE' ELSE accountStatus END "

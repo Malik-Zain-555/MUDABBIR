@@ -138,6 +138,27 @@ def test_google_never_activates_a_scholar(client, monkeypatch):
     assert client.post("/api/auth/google", json={"credential": "x"}).json()["user"]["accountStatus"] == "PENDING"
 
 
+def test_google_drops_the_password_of_an_unverified_account(client, monkeypatch):
+    """Someone else may have signed up with this email and never verified it."""
+    email, _ = signup(client, verify=False)
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "test")
+    monkeypatch.setattr(main.google_id_token, "verify_oauth2_token", lambda *a, **k: {
+        "sub": uuid.uuid4().hex, "email": email, "email_verified": True})
+    res = client.post("/api/auth/google", json={"credential": "x"})
+    assert res.json()["user"]["accountStatus"] == "ACTIVE"
+    assert login(client, email).status_code == 401
+    assert client.get("/api/auth/profile", headers=bearer(res.json())).json()["authProvider"] == "GOOGLE"
+
+
+def test_google_keeps_the_password_of_a_verified_account(client, monkeypatch):
+    email, _ = signup(client)
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "test")
+    monkeypatch.setattr(main.google_id_token, "verify_oauth2_token", lambda *a, **k: {
+        "sub": uuid.uuid4().hex, "email": email, "email_verified": True})
+    assert client.post("/api/auth/google", json={"credential": "x"}).status_code == 200
+    assert login(client, email).status_code == 200
+
+
 # --- application ---
 
 def test_application_submit_and_read_back(client):
