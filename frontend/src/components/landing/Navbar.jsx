@@ -23,7 +23,7 @@ const NAV_ICONS = {
 function activeHref() {
   const raw = authFromLocation().mode ? window.history.state?.authFrom?.split("?")[0] ?? "/" : window.location.pathname;
   const path = raw.replace(/\/+$/, "") || "/";
-  const known = path === ACCOUNT_PATH || navLinks.some((l) => l.type === "link" && l.href === path);
+  const known = [ACCOUNT_PATH, ADMIN_PATH, APPLICATION_PATH].includes(path) || navLinks.some((l) => l.type === "link" && l.href === path);
   return known ? path : QURAN_PATH;
 }
 
