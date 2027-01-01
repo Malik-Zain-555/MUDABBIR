@@ -51,7 +51,7 @@ const FORMATIONS = {
 
 export default function HeroShapes({ formation }) {
   return (
-    <svg viewBox="0 0 560 420" aria-hidden="true" className="mx-auto w-full max-w-2xl">
+    <svg viewBox="70 18 420 384" aria-hidden="true" className="h-32 w-auto sm:h-40">
       {Array.from({ length: COUNT }, (_, i) => {
         const shape = FORMATIONS[formation](i);
         return (

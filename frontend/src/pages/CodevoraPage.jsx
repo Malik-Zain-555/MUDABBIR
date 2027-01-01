@@ -53,9 +53,9 @@ export default function CodevoraPage() {
     <CodevoraLayout title={codevora.name}>
       <Hero />
 
-      <Panel id="services" tone="bg-[#eaf3fe]">
-        <h2 className={heading}>{codevora.servicesTitle}</h2>
-        <p className="mt-3 max-w-2xl font-light text-[#14213d]/70">{codevora.intro}</p>
+      <Panel id="services">
+        <h2 className={`text-center ${heading}`}>{codevora.servicesTitle}</h2>
+        <p className="mx-auto mt-3 max-w-2xl text-center font-light text-[#14213d]/70">{codevora.intro}</p>
         <ServiceCards />
       </Panel>
 
@@ -68,7 +68,7 @@ export default function CodevoraPage() {
         </ul>
       </Panel>
 
-      <Panel id="team" tone="bg-[#eaf3fe]">
+      <Panel id="team">
         <h2 className={`mb-10 ${heading}`}>{codevora.teamTitle}</h2>
         <TeamCards />
       </Panel>

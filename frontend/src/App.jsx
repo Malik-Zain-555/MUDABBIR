@@ -21,8 +21,8 @@ const routes = {
   "/forgot-password": AuthPage,
   "/reset-password": AuthPage,
   "/account": AccountPage,
-  "/codevora": CodevoraPage,
-  "/codevora/project": CodevoraProjectPage,
+  "/trio-ai": CodevoraPage,
+  "/trio-ai/project": CodevoraProjectPage,
 };
 
 function App() {
