@@ -4,13 +4,16 @@ import AuthLayout, { OrDivider, SwitchLine } from "./AuthLayout";
 import LoginForm from "./LoginForm";
 import SignupForm from "./SignupForm";
 import GoogleButton from "./GoogleButton";
+import RoleChoice from "./RoleChoice";
 import VerifyEmail from "./VerifyEmail";
 import ForgotPasswordForm from "./ForgotPasswordForm";
 import ResetPasswordForm from "./ResetPasswordForm";
 import { EASE } from "../ui/motion";
-import { authText } from "../../data/authData";
-import { saveAuth } from "../../data/authApi";
+import { authText, homeFor, needsApproval } from "../../data/authData";
+import { getAuth, saveAuth } from "../../data/authApi";
 
+// The first text field, not the Learner / Scholar radios above it.
+const FIRST_FIELD = 'input:not([type="radio"])';
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select, textarea, iframe, [tabindex]:not([tabindex="-1"])';
 
@@ -38,8 +41,11 @@ function Dialog({ mode, email, justSent, onModeChange, onClose: closeDialog, onL
   const titleId = useId();
   // Set once the code is accepted: the user is logged in from then on.
   const [verified, setVerified] = useState(false);
-  // After verifying, closing reloads home so the Navbar shows the account.
-  const onClose = verified ? () => window.location.assign("/") : closeDialog;
+  const [role, setRole] = useState("LEARNER");
+  // After verifying, closing reloads so the Navbar shows the account.
+  const goHome = () => window.location.assign(homeFor(getAuth()?.user));
+  const onClose = verified ? goHome : closeDialog;
+  const scholarNext = verified && needsApproval(getAuth()?.user);
   const card = useRef(null);
   const onCloseRef = useRef(onClose);
 
@@ -53,7 +59,7 @@ function Dialog({ mode, email, justSent, onModeChange, onClose: closeDialog, onL
     const root = document.documentElement;
     const prevOverflow = root.style.overflow;
     root.style.overflow = "hidden";
-    card.current?.querySelector("input")?.focus({ preventScroll: true });
+    card.current?.querySelector(FIRST_FIELD)?.focus({ preventScroll: true });
 
     function onKey(e) {
       if (e.key === "Escape") {
@@ -84,7 +90,7 @@ function Dialog({ mode, email, justSent, onModeChange, onClose: closeDialog, onL
 
   // Focus the first field when switching between Log in and Sign up.
   useEffect(() => {
-    card.current?.querySelector("input")?.focus({ preventScroll: true });
+    card.current?.querySelector(FIRST_FIELD)?.focus({ preventScroll: true });
   }, [mode]);
 
   const t = mode === "verify" && verified ? authText.verified : authText[mode];
@@ -117,7 +123,7 @@ function Dialog({ mode, email, justSent, onModeChange, onClose: closeDialog, onL
           onModeChange={onModeChange}
           onClose={onClose}
           title={t.title}
-          intro={t.intro}
+          intro={scholarNext && mode === "verify" ? t.scholarIntro : t.intro}
           footer={
             (mode === "login" || mode === "signup" || mode === "forgot") && (
               <SwitchLine prompt={t.switchPrompt} label={t.switchLabel} onClick={() => onModeChange(other)} />
@@ -139,7 +145,7 @@ function Dialog({ mode, email, justSent, onModeChange, onClose: closeDialog, onL
                   saveAuth(body);
                   setVerified(true);
                 }}
-                onContinue={() => window.location.assign("/")}
+                onContinue={goHome}
                 onModeChange={onModeChange}
               />
             ) : mode === "forgot" ? (
@@ -148,6 +154,7 @@ function Dialog({ mode, email, justSent, onModeChange, onClose: closeDialog, onL
               <ResetPasswordForm onLoggedIn={onLoggedIn} onModeChange={onModeChange} />
             ) : (
               <>
+                {mode === "signup" && <RoleChoice value={role} onChange={setRole} />}
                 {mode === "login" ? (
                   <LoginForm
                     initialEmail={email}
@@ -156,10 +163,10 @@ function Dialog({ mode, email, justSent, onModeChange, onClose: closeDialog, onL
                     onForgot={(addr) => onModeChange("forgot", addr)}
                   />
                 ) : (
-                  <SignupForm onSignedUp={(addr) => toVerify(addr, { justSent: true })} />
+                  <SignupForm role={role} onSignedUp={(addr) => toVerify(addr, { justSent: true })} />
                 )}
                 <OrDivider />
-                <GoogleButton mode={mode} onLoggedIn={onLoggedIn} />
+                <GoogleButton mode={mode} role={role} onLoggedIn={onLoggedIn} />
               </>
             )}
           </motion.div>

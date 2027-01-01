@@ -7,9 +7,9 @@ import { errorMessage, signup } from "../../data/authApi";
 const FIELDS = ["userName", "email", "password", "confirmPassword"];
 const EMPTY = { userName: "", email: "", password: "", confirmPassword: "" };
 
-// Full name, email, password, confirm. Success creates a PENDING learner and
+// Full name, email, password, confirm. Success creates a PENDING account and
 // the backend sends a 6-digit code, so the popup moves to the verify view.
-export default function SignupForm({ onSignedUp }) {
+export default function SignupForm({ role, onSignedUp }) {
   const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState("");
@@ -31,7 +31,7 @@ export default function SignupForm({ onSignedUp }) {
 
     setBusy(true);
     try {
-      await signup(form);
+      await signup(form, role);
       onSignedUp(form.email.trim().toLowerCase());
     } catch (err) {
       setBusy(false);

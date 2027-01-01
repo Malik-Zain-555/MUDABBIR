@@ -1,7 +1,7 @@
 # Mudabbir - Database Setup Guide (v5)
 
 This folder builds the **Mudabbir database** on your own **Oracle AI Database 26ai Free** and loads the Quran into it.
-The schema follows `docs/design-diagrams/Mudabbir - Logical Design.docx` and `docs/design-diagrams/5. ERD.png`: **21 tables in 7 modules, 36 foreign-key attributes**. Two migrations add the Sprint 2/3 tables (`TEAM_MEMBERS`, `EMAIL_VERIFICATION`), so a finished database has **23 tables**.
+The schema follows `docs/design-diagrams/Mudabbir - Logical Design.docx` and `docs/design-diagrams/5. ERD.png`: **21 tables in 7 modules, 36 foreign-key attributes**. Two migrations add the Sprint 2/3 tables (`TEAM_MEMBERS`, `EMAIL_VERIFICATION`), so those give 23 tables. `05_scholar_verification.sql` adds `SCHOLAR_APPLICATIONS` and `ADMIN_ACTIONS`, so a finished database has **25 tables and 39 foreign keys**.
 
 Follow the steps in order. Each step says what to do and what you should see.
 
@@ -40,7 +40,7 @@ database/
     └── translation.csv        5 translations x 6,236 (the loader takes 1 Urdu + 1 English)
 ```
 
-**Run order: `00` → `01` → `load_quran.py --check` → `load_quran.py` → `02` → `03_team_showcase` → `03_team_showcase_seed` → `04_auth_verification`.**
+**Run order: `00` → `01` → `load_quran.py --check` → `load_quran.py` → `02` → `03_team_showcase` → `03_team_showcase_seed` → `04_auth_verification` → `05_scholar_verification`.**
 
 ---
 
@@ -113,6 +113,7 @@ These are already in `main`, so run them right after `02`, all on `mudabbir_dev`
 1. `03_team_showcase.sql` (once): creates `TEAM_MEMBERS` for the Team page (#9-#13).
 2. `03_team_showcase_seed.sql`: 4 sample rows (1 supervisor, 3 developers). It's safe to re-run, and the check at the end lists them. Real names, bios and CVs replace the placeholders through this file only.
 3. `04_auth_verification.sql` (once): makes `USERS.password` optional (Google accounts have none), adds `USERS.authProvider` (`LOCAL`/`GOOGLE`, default `LOCAL`) and `USERS.googleSub` (unique), and creates `EMAIL_VERIFICATION` (#7-#8).
+4. `05_scholar_verification.sql` (once, on local **and** cloud): creates `SCHOLAR_APPLICATIONS` and `ADMIN_ACTIONS`, and requires a scholar's qualification only once the account is `ACTIVE`.
 
 The checks at the end of `04` must show `TABLES_TOTAL` = **23** and `FOREIGN_KEYS` = **36**.
 
@@ -127,7 +128,7 @@ The deployed site reads the cloud schema `mudabbir` (TNS alias `mudabbir_low`), 
 
 1. Put the wallet in `database/wallet/` (git-ignored).
 2. In Database Actions (SQL worksheet) or SQL Developer with the wallet, drop the old project tables. Don't touch Oracle's own `DBTOOLS$...` tables.
-3. Run `01_quran_core.sql`, then `python load_quran_cloud.py --check` and `python load_quran_cloud.py` (it asks for the user and wallet passwords; `DB_USER`, `DB_DSN`, `WALLET_DIR`, `DB_PASSWORD` and `WALLET_PASSWORD` can be set as environment variables instead). Then run `02_mudabbir_schema_v5.sql`, `03_team_showcase.sql`, `03_team_showcase_seed.sql` and `04_auth_verification.sql`.
+3. Run `01_quran_core.sql`, then `python load_quran_cloud.py --check` and `python load_quran_cloud.py` (it asks for the user and wallet passwords; `DB_USER`, `DB_DSN`, `WALLET_DIR`, `DB_PASSWORD` and `WALLET_PASSWORD` can be set as environment variables instead). Then run `02_mudabbir_schema_v5.sql`, `03_team_showcase.sql`, `03_team_showcase_seed.sql`, `04_auth_verification.sql` and `05_scholar_verification.sql`.
 4. Check: 114 surahs, 6,236 ayaat and 23 project tables. `SELECT COUNT(*) FROM user_tables` shows **24** on the cloud, because `DBTOOLS$EXECUTION_HISTORY` belongs to Database Actions.
 
 ---
@@ -188,7 +189,7 @@ This is the only place the schema adds something the design document doesn't lis
 
 Never change the database by hand only. Every change is a new numbered file in this folder, committed with your PR:
 
-1. Take the next free number. `03_team_showcase.sql` (+ `03_team_showcase_seed.sql`, the only file #10-#13 edit) and `04_auth_verification.sql` are taken and merged, so the next one is **`05_...`**. Never edit a merged `03`/`04` schema file; put changes in a new file. Use short snake_case names. Never edit `00`-`02` for new work.
+1. Take the next free number. `03_team_showcase.sql` (+ `03_team_showcase_seed.sql`, the only file #10-#13 edit) and `04_auth_verification.sql` are taken and merged, as is `05_scholar_verification.sql`, so the next one is **`06_...`**. Never edit a merged `03`/`04`/`05` schema file; put changes in a new file. Use short snake_case names. Never edit `00`-`02` for new work.
 2. Start the file with a header like the existing ones: what it does, what to run first, and who connects as what.
 3. Only add things (`CREATE TABLE`, `ALTER TABLE ... ADD`). Follow the naming rules above, and add an `ix_` index for every new FK column.
 4. At the bottom, put the undo steps as comments (`-- DROP TABLE ... PURGE;`), children first.

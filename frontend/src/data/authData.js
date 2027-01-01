@@ -13,6 +13,17 @@ export const AUTH_PATHS = {
   reset: "/reset-password",
 };
 export const ACCOUNT_PATH = "/account";
+export const APPLICATION_PATH = "/scholar-application";
+export const ADMIN_PATH = "/admin";
+
+// A scholar who isn't approved yet. Logins saved before this field existed count as active.
+export const needsApproval = (user) => (user?.accountStatus ?? "ACTIVE") !== "ACTIVE";
+
+// Where to send someone right after they log in.
+export function homeFor(user) {
+  if (needsApproval(user)) return APPLICATION_PATH;
+  return user?.role === "ADMIN" ? ADMIN_PATH : "/";
+}
 
 // Which popup view a URL asks for, or null. /verify-email?email=x keeps the email.
 export function authFromLocation(loc = window.location) {
@@ -63,6 +74,8 @@ export const authText = {
     intro: "Your account is active.",
     message: "Assalamu alaikum! Your email is confirmed and you're now logged in.",
     continue: "Continue",
+    scholarIntro: "One step left for scholars.",
+    scholarMessage: "Your email is confirmed. Next, send your qualification so an admin can verify you.",
   },
   forgot: {
     title: "Forgot your password?",
@@ -85,6 +98,11 @@ export const authText = {
     done: "Your password has been changed. You can log in with it now.",
     login: "Log in",
   },
+  roleLegend: "I am joining as",
+  roles: [
+    { value: "LEARNER", label: "Learner", hint: "Start studying right away." },
+    { value: "SCHOLAR", label: "Scholar", hint: "An admin checks your qualification first." },
+  ],
   forgotLink: "Forgot password?",
   tabs: { login: "Log in", signup: "Sign up" },
   or: "or",
@@ -194,6 +212,8 @@ export const accountText = {
   emailPassword: "Email and password",
   emailAndGoogle: "Email and password, and Google",
   menu: "Account settings",
+  admin: "Admin dashboard",
+  application: "Scholar verification",
   logOut: "Log out",
   select: "Not set",
 };

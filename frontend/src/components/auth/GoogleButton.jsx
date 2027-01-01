@@ -28,14 +28,16 @@ function loadGis() {
 
 // "Continue with Google": Google's own button; its credential (an ID token)
 // goes to POST /api/auth/google, which answers like a normal login.
-export default function GoogleButton({ mode, onLoggedIn }) {
+export default function GoogleButton({ mode, role, onLoggedIn }) {
   const slot = useRef(null);
   const onLoggedInRef = useRef(onLoggedIn);
+  const roleRef = useRef(role);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
     onLoggedInRef.current = onLoggedIn;
+    roleRef.current = role;
   });
 
   useEffect(() => {
@@ -50,7 +52,7 @@ export default function GoogleButton({ mode, onLoggedIn }) {
             setError("");
             setBusy(true);
             try {
-              onLoggedInRef.current(await googleLogin(credential));
+              onLoggedInRef.current(await googleLogin(credential, mode === "signup" ? roleRef.current : undefined));
             } catch (err) {
               setBusy(false);
               setError(errorMessage(err, { ...authText.errors, generic: authText.google.failed }));

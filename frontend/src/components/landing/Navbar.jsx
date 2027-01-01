@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { LogIn, LogOut, Menu, Settings, User, UserPlus, X } from "lucide-react";
+import { BadgeCheck, LayoutDashboard, LogIn, LogOut, Menu, Settings, User, UserPlus, X } from "lucide-react";
 import { navLinks, KHUTBAAT_PATH, MCC_PATH, QURAN_PATH, SUBJECTS_PATH } from "../../data/landingData";
-import { ACCOUNT_PATH, accountText, authFromLocation } from "../../data/authData";
+import { ACCOUNT_PATH, ADMIN_PATH, APPLICATION_PATH, accountText, authFromLocation, needsApproval } from "../../data/authData";
 import { clearAuth, getAuth } from "../../data/authApi";
 import { CoursesIcon, KhutbaatIcon, QuranIcon, SubjectsIcon } from "./NavIcons";
 import NavMenu from "./NavMenus";
@@ -45,6 +45,13 @@ export default function Navbar({ onOpenAuth }) {
   const tapOpens = useRef(false); // this touch should open the panel instead of following the link
   const skipFocusOpen = useRef(false); // focus returned to a link by Esc must not reopen its panel
   const user = getAuth()?.user ?? null;
+  // An unapproved scholar has no account settings yet, only the application.
+  const accountLinks = needsApproval(user)
+    ? [{ href: APPLICATION_PATH, label: accountText.application, Icon: BadgeCheck }]
+    : [
+        ...(user?.role === "ADMIN" ? [{ href: ADMIN_PATH, label: accountText.admin, Icon: LayoutDashboard }] : []),
+        { href: ACCOUNT_PATH, label: accountText.menu, Icon: Settings },
+      ];
   const current = activeHref();
   const quickLinks = navLinks.filter((l) => l.type === "link" && NAV_ICONS[l.href]);
   const authLinks = user ? [] : navLinks.filter((l) => l.type === "auth");
@@ -354,14 +361,17 @@ export default function Navbar({ onOpenAuth }) {
                     <p className="truncate text-sm font-bold text-emerald-deep">{user.userName}</p>
                     <p className="truncate text-xs text-ink/60">{user.email}</p>
                   </div>
-                  <a
-                    href={ACCOUNT_PATH}
-                    aria-current={current === ACCOUNT_PATH ? "page" : undefined}
-                    className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-ink/75 transition hover:bg-sage-tint hover:text-emerald-deep ${focus}`}
-                  >
-                    <Settings className="h-4 w-4" aria-hidden="true" />
-                    {accountText.menu}
-                  </a>
+                  {accountLinks.map(({ href, label, Icon }) => (
+                    <a
+                      key={href}
+                      href={href}
+                      aria-current={window.location.pathname === href ? "page" : undefined}
+                      className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-ink/75 transition hover:bg-sage-tint hover:text-emerald-deep ${focus}`}
+                    >
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                      {label}
+                    </a>
+                  ))}
                   <button
                     type="button"
                     onClick={logOut}
