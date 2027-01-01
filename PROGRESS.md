@@ -23,7 +23,7 @@ Update it in the same PR as the work:
 - Quran reader: Surah and Parah modes, verse and Mushaf views, Urdu and English, deep links
 - Accounts: email and Google sign-in, email verification, password reset, profile
 - Landing page
-- Learner or Scholar sign-up, scholar verification and the admin dashboard (on a branch, not merged yet)
+- Learner or Scholar sign-up, scholar verification and the admin dashboard
 - UI for Subjects, MCC and Khutbaat, on mock data
 - Shared design system
 - Subject research: The Angels, Ar-Risalah
@@ -72,6 +72,7 @@ Newest first. One row per merged PR or notable change. PR dates are GitHub merge
 
 | Date | Change | PR |
 |---|---|---|
+| 2027-01-01 | FYP-I project report added in `docs/fyp-1-progress/` | |
 | 2027-01-01 | Learner or Scholar sign-up, scholar verification and admin dashboard; run `05_scholar_verification.sql` before deploying | |
 | 2026-12-31 | Company renamed to TrioAI Solutions (page now at `/trio-ai`); photo carousel and five service cards | |
 | 2026-12-29 | Angels summary no longer mentions the internal research sheet | |
