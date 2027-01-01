@@ -1,10 +1,8 @@
 # Admin dashboard and scholar verification: implementation plan
 
-> **For agentic workers:** use superpowers:executing-plans.
-
 **Goal:** scholars are verified by an admin; only admins reach the admin dashboard.
 
-**Spec:** `docs/superpowers/specs/2027-01-01-admin-and-scholar-verification-design.md`
+**Spec:** `docs/specs/2027-01-01-admin-and-scholar-verification-design.md`
 
 **Stack:** FastAPI in `backend/main.py`, Oracle 26ai, React 19 + Tailwind v4.
 
