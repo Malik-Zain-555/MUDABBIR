@@ -19,7 +19,7 @@ Mudabbir is a university FYP: a platform for studying the Quran by subject. Thre
 - `backend/`: FastAPI in a single file, `backend/main.py`, talking to Oracle through `oracledb` (thin mode).
 - `database/`: Oracle 26ai SQL scripts and one-time Python loaders. Not part of the running app.
 
-The reader and accounts are real. Subjects, MCC and Khutbaat use mock data. There are no automated tests.
+The reader, accounts, scholar verification and admin dashboard are real. Subjects, MCC and Khutbaat use mock data. The only tests are `backend/tests/` (throwaway local database: `uv run --with pytest pytest tests`).
 
 ## Commands
 
@@ -61,7 +61,8 @@ Before a PR, `npm run lint` and `npm run build` must pass.
 
 ## Backend
 
-- Keep each route in its section of `main.py`: `# --- QURAN ROUTES ---`, `# --- AUTH ROUTES ---` or `# --- TEAM ROUTES ---`.
+- Keep each route in its section of `main.py`: `# --- QURAN ROUTES ---`, `# --- AUTH ROUTES ---`, `# --- SCHOLAR ROUTES ---`, `# --- ADMIN ROUTES ---` or `# --- TEAM ROUTES ---`.
+- Every `/api/admin` route takes `Depends(require_admin)` (the `Admin` type). No route may create an admin.
 - The connection pool is created at import time, so the app won't start without a reachable database.
 - With `WALLET_DIR` empty it connects to local Oracle (`localhost:1521/FREEPDB1`). With it set, it uses the Oracle Cloud wallet and `DB_DSN` is a TNS alias.
 - `/api/all` is cached in memory, so restart the server after reloading the Quran tables.
@@ -71,9 +72,9 @@ Before a PR, `npm run lint` and `npm run build` must pass.
 
 ## Database
 
-Schema v5: 23 tables and 36 foreign keys, the same on local and cloud. `docs/design-diagrams/Mudabbir - Logical Design.docx` is the source for names. Build order, tables and conventions are in `database/README.md`.
+Schema v5 plus migrations: 25 tables and 39 foreign keys, the same on local and cloud. `docs/design-diagrams/Mudabbir - Logical Design.docx` is the source for names. Build order, tables and conventions are in `database/README.md`.
 
-- **Every schema change is a new numbered `.sql` file**, starting at `05_...`. Never edit `00` to `04` for new work, and never change a database by hand only. The one exception is `03_team_showcase_seed.sql`, which issues #10 to #13 edit.
+- **Every schema change is a new numbered `.sql` file**, starting at `06_...`. Never edit `00` to `05` for new work, and never change a database by hand only. The one exception is `03_team_showcase_seed.sql`, which issues #10 to #13 edit.
 - **Use column names exactly as written, including the misspelled ones** (`prefferedLanguage`, `regitrationId`, `mccSequnce`, `leraningLevel`, `teacingStrategy` and others). Don't correct them. Never quote identifiers.
 - **`ayatId = surahNumber * 1000 + ayatNumber`** (2:255 is `2255`). `1001` is the bismillah: the backend serves it separately, and the UI shows it above every surah except 9.
 - Arabic text is stored with diacritics and without a leading bismillah. Never alter Quran text.

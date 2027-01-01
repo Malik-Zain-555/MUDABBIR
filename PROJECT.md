@@ -31,7 +31,7 @@ Live site: <https://mudabbir.onrender.com>
 | Scholar | Prepares and reviews subjects, courses and khutbaat |
 | Admin | Approves users and content |
 
-Only learners can sign up today. The scholar and admin roles exist in the database, but have no screens yet.
+Learners and scholars can sign up. A learner is active once the email code is entered. A scholar then sends a qualification and proof document, and waits for an admin at `/scholar-application`. Admins are created only with `backend/create_admin.py` and work at `/admin`. Scholars have no content tools yet.
 
 ## Modules
 

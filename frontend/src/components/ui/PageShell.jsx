@@ -3,7 +3,7 @@ import { MotionConfig } from "framer-motion";
 import Navbar from "../landing/Navbar";
 import Footer from "../landing/Footer";
 import AuthModal from "../auth/AuthModal";
-import { AUTH_PATHS, authFromLocation } from "../../data/authData";
+import { AUTH_PATHS, authFromLocation, homeFor } from "../../data/authData";
 import { saveAuth } from "../../data/authApi";
 
 function authUrl(mode, email) {
@@ -46,7 +46,7 @@ export default function PageShell({ className = "", children }) {
 
   function handleLoggedIn(body) {
     saveAuth(body);
-    window.location.assign("/");
+    window.location.assign(homeFor(body.user));
   }
 
   return (

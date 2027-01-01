@@ -7,21 +7,21 @@ import urllib.error
 import urllib.request
 import secrets
 from collections import defaultdict
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, contextmanager
 from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
-from typing import Literal
+from typing import Annotated, Literal
 
 import jwt
 import oracledb
 from dotenv import load_dotenv
-from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Response
+from fastapi import BackgroundTasks, Depends, FastAPI, File, Form, Header, HTTPException, Response, UploadFile
 from google.auth.exceptions import GoogleAuthError
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token as google_id_token
 from pwdlib import PasswordHash
 from pwdlib.exceptions import UnknownHashError
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 
@@ -260,7 +260,7 @@ EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")  # same rule as the fronten
 INVALID_LOGIN = "Invalid email or password"
 
 # Columns sent to the frontend as `user`, in this order.
-USER_COLUMNS = "userId, userName, email, role, prefferedLanguage"
+USER_COLUMNS = "userId, userName, email, role, prefferedLanguage, accountStatus"
 
 
 def check_email(v: str) -> str:
@@ -275,6 +275,7 @@ class SignupIn(BaseModel):
     email: str
     password: str
     prefferedLanguage: Literal["URDU", "ENGLISH"] = "URDU"
+    role: Literal["LEARNER", "SCHOLAR"] = "LEARNER"  # ADMIN is never accepted
 
     @field_validator("userName")
     @classmethod
@@ -309,11 +310,13 @@ class LoginIn(BaseModel):
 
 class GoogleIn(BaseModel):
     credential: str
+    role: Literal["LEARNER", "SCHOLAR"] = "LEARNER"  # used only for a new account
 
 
 def user_body(row) -> dict:
-    user_id, user_name, email, role, language = row[:5]
-    return {"userId": user_id, "userName": user_name, "email": email, "role": role, "prefferedLanguage": language}
+    user_id, user_name, email, role, language, status = row[:6]
+    return {"userId": user_id, "userName": user_name, "email": email, "role": role,
+            "prefferedLanguage": language, "accountStatus": status}
 
 
 def jwt_secret() -> str:
@@ -334,8 +337,27 @@ def login_body(row) -> dict:
     return {"token": make_token(user["userId"]), "user": user}
 
 
+def limited_scholar(role: str, status: str) -> bool:
+    """A scholar who isn't approved yet may log in, but only for the application."""
+    return role == "SCHOLAR" and status in ("PENDING", "REJECTED")
+
+
+def email_pending(cursor, user_id: int) -> bool:
+    """True while the sign-up code has not been entered."""
+    cursor.execute("SELECT COUNT(*) FROM email_verification WHERE userId = :userId", userId=user_id)
+    return cursor.fetchone()[0] > 0
+
+
+def check_login(cursor, row):
+    """403 unless this USER_COLUMNS row may log in."""
+    user_id, role, status = row[0], row[3], row[5]
+    if limited_scholar(role, status) and not email_pending(cursor, user_id):
+        return
+    check_status(status)
+
+
 def check_status(status: str):
-    """Login is only for ACTIVE accounts."""
+    """Why an account that isn't ACTIVE can't log in."""
     if status == "PENDING":
         raise HTTPException(status_code=403, detail="EMAIL_NOT_VERIFIED")
     if status == "BLOCKED":
@@ -392,12 +414,13 @@ def auth_signup(body: SignupIn, background: BackgroundTasks):
             new_id = cursor.var(int)
             cursor.execute(
                 "INSERT INTO users (userName, email, password, prefferedLanguage, role, accountStatus, authProvider) "
-                "VALUES (:userName, :email, :password, :lang, 'LEARNER', 'PENDING', 'LOCAL') "
+                "VALUES (:userName, :email, :password, :lang, :userRole, 'PENDING', 'LOCAL') "
                 "RETURNING userId INTO :newId",
                 userName=body.userName,
                 email=body.email,
                 password=password_hash.hash(body.password),
                 lang=body.prefferedLanguage,
+                userRole=body.role,
                 newId=new_id,
             )
             user_id = new_id.getvalue()[0]
@@ -419,18 +442,17 @@ def auth_login(body: LoginIn):
     try:
         with pool.acquire() as connection, connection.cursor() as cursor:
             cursor.execute(
-                f"SELECT {USER_COLUMNS}, password, accountStatus FROM users WHERE email = :email",
+                f"SELECT {USER_COLUMNS}, password FROM users WHERE email = :email",
                 email=body.email,
             )
             row = cursor.fetchone()
+            # Same answer (and about the same time) for an unknown email and a wrong password.
+            password_ok = verify_password(body.password, row[6] if row else None)
+            if not row or not password_ok:
+                raise HTTPException(status_code=401, detail=INVALID_LOGIN)
+            check_login(cursor, row)
     except oracledb.Error:
         raise HTTPException(status_code=500, detail="Could not log in. Please try again.")
-
-    # Same answer (and about the same time) for an unknown email and a wrong password.
-    password_ok = verify_password(body.password, row[5] if row else None)
-    if not row or not password_ok:
-        raise HTTPException(status_code=401, detail=INVALID_LOGIN)
-    check_status(row[6])
     return login_body(row)
 
 
@@ -456,7 +478,7 @@ def auth_google(body: GoogleIn):
 
     sub = claims["sub"]
     email = claims["email"].strip().lower()
-    select = f"SELECT {USER_COLUMNS}, accountStatus FROM users WHERE "
+    select = f"SELECT {USER_COLUMNS} FROM users WHERE "
     try:
         with pool.acquire() as connection, connection.cursor() as cursor:
             cursor.execute(select + "googleSub = :sub", sub=sub)
@@ -466,37 +488,50 @@ def auth_google(body: GoogleIn):
                 row = cursor.fetchone()
                 if row:
                     # Link Google to the existing account. Google has verified the
-                    # email, so a PENDING account no longer needs its code.
+                    # email, so no code is needed. Only a learner becomes ACTIVE;
+                    # a scholar still waits for an admin.
+                    # If the code was never entered, someone else may have made this
+                    # account with this email, so their password must stop working.
+                    if email_pending(cursor, row[0]):
+                        cursor.execute(
+                            "UPDATE users SET password = :password, authProvider = 'GOOGLE', googleSub = :sub "
+                            "WHERE userId = :userId",
+                            password=password_hash.hash(secrets.token_urlsafe(32)),
+                            sub=sub,
+                            userId=row[0],
+                        )
                     cursor.execute(
-                        "UPDATE users SET googleSub = :sub, "
-                        "accountStatus = CASE WHEN accountStatus = 'PENDING' THEN 'ACTIVE' ELSE accountStatus END "
+                        "UPDATE users SET googleSub = :sub, accountStatus = CASE "
+                        "WHEN accountStatus = 'PENDING' AND role = 'LEARNER' THEN 'ACTIVE' ELSE accountStatus END "
                         "WHERE userId = :userId",
                         sub=sub,
                         userId=row[0],
                     )
-                    if row[5] == "PENDING":
-                        cursor.execute("DELETE FROM email_verification WHERE userId = :userId", userId=row[0])
-                        row = (*row[:5], "ACTIVE")
+                    cursor.execute("DELETE FROM email_verification WHERE userId = :userId", userId=row[0])
+                    cursor.execute(select + "userId = :userId", userId=row[0])
+                    row = cursor.fetchone()
                 else:
                     name = (claims.get("name") or email.split("@")[0]).strip()[:100]
+                    status = "PENDING" if body.role == "SCHOLAR" else "ACTIVE"
                     new_id = cursor.var(int)
                     cursor.execute(
                         "INSERT INTO users (userName, email, password, photoURL, role, accountStatus, authProvider, googleSub) "
-                        "VALUES (:userName, :email, :password, :photo, 'LEARNER', 'ACTIVE', 'GOOGLE', :sub) "
+                        "VALUES (:userName, :email, :password, :photo, :userRole, :status, 'GOOGLE', :sub) "
                         "RETURNING userId INTO :newId",
                         userName=name,
                         email=email,
                         password=password_hash.hash(secrets.token_urlsafe(32)),
                         photo=(claims.get("picture") or "")[:500] or None,
                         sub=sub,
+                        userRole=body.role,
+                        status=status,
                         newId=new_id,
                     )
-                    row = (new_id.getvalue()[0], name, email, "LEARNER", "URDU", "ACTIVE")
+                    row = (new_id.getvalue()[0], name, email, body.role, "URDU", status)
             connection.commit()
+            check_login(cursor, row)
     except oracledb.Error:
         raise HTTPException(status_code=500, detail="Google sign-in failed. Please try again.")
-
-    check_status(row[5])
     return login_body(row)
 
 
@@ -523,13 +558,13 @@ def auth_me(authorization: str | None = Header(default=None)):
     try:
         with pool.acquire() as connection, connection.cursor() as cursor:
             cursor.execute(
-                f"SELECT {USER_COLUMNS}, accountStatus FROM users WHERE userId = :userId",
+                f"SELECT {USER_COLUMNS} FROM users WHERE userId = :userId",
                 userId=user_id,
             )
             row = cursor.fetchone()
     except oracledb.Error:
         raise HTTPException(status_code=500, detail="Could not load the account.")
-    if not row or row[5] != "ACTIVE":
+    if not row or not (row[5] == "ACTIVE" or limited_scholar(row[3], row[5])):
         raise HTTPException(status_code=401, detail="Not logged in", headers={"WWW-Authenticate": "Bearer"})
     return user_body(row)
 
@@ -615,18 +650,13 @@ def auth_verify_email(body: VerifyEmailIn):
             cursor.execute("DELETE FROM email_verification WHERE userId = :userId", userId=user_id)
             connection.commit()
             cursor.execute(
-                f"SELECT {USER_COLUMNS}, accountStatus FROM users WHERE userId = :userId",
+                f"SELECT {USER_COLUMNS} FROM users WHERE userId = :userId",
                 userId=user_id,
             )
             user = cursor.fetchone()
+            check_login(cursor, user)
     except oracledb.Error:
         raise HTTPException(status_code=500, detail="Could not verify the code. Please try again.")
-
-    if user[5] == "PENDING":
-        raise HTTPException(
-            status_code=403, detail="Your email is verified. Your account now needs approval by an admin."
-        )
-    check_status(user[5])
     return login_body(user)
 
 
@@ -639,7 +669,7 @@ def auth_resend_code(body: ResendCodeIn, background: BackgroundTasks):
         with pool.acquire() as connection, connection.cursor() as cursor:
             cursor.execute(
                 f"SELECT u.userId, u.userName, v.lastSentAt, {DB_NOW} "
-                "FROM users u LEFT JOIN email_verification v ON v.userId = u.userId "
+                "FROM users u JOIN email_verification v ON v.userId = u.userId "
                 "WHERE u.email = :email AND u.accountStatus = 'PENDING' "
                 "FOR UPDATE OF u.accountStatus",
                 email=body.email,
@@ -735,17 +765,17 @@ def auth_forgot_password(body: ForgotPasswordIn, background: BackgroundTasks):
     try:
         with pool.acquire() as connection, connection.cursor() as cursor:
             cursor.execute(
-                "SELECT userId, userName, password, accountStatus FROM users WHERE email = :email",
+                "SELECT userId, userName, password, accountStatus, role FROM users WHERE email = :email",
                 email=body.email,
             )
             row = cursor.fetchone()
     except oracledb.Error:
         raise HTTPException(status_code=500, detail="Could not send the reset link. Please try again.")
     _reset_last_sent[body.email] = time.monotonic()
-    if not row or row[3] in ("BLOCKED", "REJECTED"):
+    if not row or shut_out(row[4], row[3]):
         return sent
 
-    user_id, user_name, hashed, _ = row
+    user_id, user_name, hashed = row[:3]
     now = datetime.now(timezone.utc)
     token = jwt.encode(
         {
@@ -775,13 +805,14 @@ def auth_reset_password(body: ResetPasswordIn):
     try:
         with pool.acquire() as connection, connection.cursor() as cursor:
             cursor.execute(
-                "SELECT password, accountStatus FROM users WHERE userId = :userId FOR UPDATE",
+                "SELECT password, accountStatus, role FROM users WHERE userId = :userId FOR UPDATE",
                 userId=user_id,
             )
             row = cursor.fetchone()
             if not row or claims.get("fp") != password_fingerprint(row[0]):
                 raise HTTPException(status_code=400, detail=BAD_RESET_LINK)
-            check_blocked(row[1])
+            if shut_out(row[2], row[1]):
+                check_status(row[1])
             # The link proves the user owns the email, so a PENDING learner is verified too.
             cursor.execute(
                 "UPDATE users SET password = :password, "
@@ -791,28 +822,21 @@ def auth_reset_password(body: ResetPasswordIn):
                 password=password_hash.hash(body.password),
                 userId=user_id,
             )
-            cursor.execute(
-                "DELETE FROM email_verification WHERE userId = :userId "
-                "AND EXISTS (SELECT 1 FROM users WHERE userId = :userId AND accountStatus = 'ACTIVE')",
-                userId=user_id,
-            )
+            cursor.execute("DELETE FROM email_verification WHERE userId = :userId", userId=user_id)
             connection.commit()
-            cursor.execute(
-                f"SELECT {USER_COLUMNS}, accountStatus FROM users WHERE userId = :userId",
-                userId=user_id,
-            )
+            cursor.execute(f"SELECT {USER_COLUMNS} FROM users WHERE userId = :userId", userId=user_id)
             user = cursor.fetchone()
     except oracledb.Error:
         raise HTTPException(status_code=500, detail="Could not reset the password. Please try again.")
 
-    if user[5] != "ACTIVE":  # e.g. a scholar still waiting for approval
+    if user[5] != "ACTIVE" and not limited_scholar(user[3], user[5]):
         return {"detail": "Your password has been changed."}
     return login_body(user)
 
 
-def check_blocked(status: str):
-    if status in ("BLOCKED", "REJECTED"):
-        check_status(status)
+def shut_out(role: str, status: str) -> bool:
+    """Blocked accounts, and rejected ones that can't resubmit."""
+    return status == "BLOCKED" or (status == "REJECTED" and role != "SCHOLAR")
 
 
 # Account settings for a logged-in user: read and update the profile, change
@@ -976,6 +1000,343 @@ def auth_change_password(body: ChangePasswordIn, authorization: str | None = Hea
     except oracledb.Error:
         raise HTTPException(status_code=500, detail="Could not change the password. Please try again.")
     return {"detail": "Your password has been changed."}
+
+
+# --- SCHOLAR ROUTES ---
+# A scholar's verification application (05_scholar_verification.sql).
+
+MAX_DOCUMENT_BYTES = 5 * 1024 * 1024
+# The type is decided by the file's first bytes, never by its name.
+DOCUMENT_TYPES = ((b"%PDF-", "application/pdf"), (b"\x89PNG\r\n\x1a\n", "image/png"), (b"\xff\xd8\xff", "image/jpeg"))
+
+
+@contextmanager
+def database(failure: str):
+    """(connection, cursor) for one request; database errors become a 500."""
+    try:
+        with pool.acquire() as connection, connection.cursor() as cursor:
+            yield connection, cursor
+    except oracledb.Error as e:
+        print(f"[db] {failure} {e}")
+        raise HTTPException(status_code=500, detail=failure)
+
+
+def load_scholar(cursor, user_id: int, lock: bool = False):
+    """(accountStatus, remarks) of a scholar who may use the application routes."""
+    cursor.execute(
+        "SELECT role, accountStatus, remarks FROM users WHERE userId = :userId" + (" FOR UPDATE" if lock else ""),
+        userId=user_id,
+    )
+    row = cursor.fetchone()
+    if not row or row[1] == "BLOCKED":
+        raise HTTPException(status_code=401, detail="Not logged in", headers={"WWW-Authenticate": "Bearer"})
+    if row[0] != "SCHOLAR":
+        raise HTTPException(status_code=403, detail="Only scholar accounts have an application.")
+    return row[1], row[2]
+
+
+APPLICATION_COLUMNS = (
+    "u.highestQualification, a.institution, a.fieldOfStudy, a.yearsExperience, a.currentPosition, "
+    "a.referenceName, a.referenceContact, a.documentName, a.documentType, a.submittedAt"
+)
+APPLICATION_KEYS = (
+    "highestQualification", "institution", "fieldOfStudy", "yearsExperience", "currentPosition",
+    "referenceName", "referenceContact", "documentName", "documentType", "submittedAt",
+)
+
+
+@app.get("/api/scholar/application")
+def scholar_application(authorization: str | None = Header(default=None)):
+    user_id = current_user_id(authorization)
+    with database("Could not load your application.") as (_, cursor):
+        status, remarks = load_scholar(cursor, user_id)
+        cursor.execute(
+            f"SELECT {APPLICATION_COLUMNS} FROM scholar_applications a JOIN users u ON u.userId = a.userId "
+            "WHERE a.userId = :userId",
+            userId=user_id,
+        )
+        row = cursor.fetchone()
+    return {
+        "accountStatus": status,
+        "remarks": remarks if status == "REJECTED" else None,
+        "application": dict(zip(APPLICATION_KEYS, row)) if row else None,
+    }
+
+
+def form_text(value: str, label: str, limit: int, required: bool = True) -> str | None:
+    value = value.strip()
+    if not value and required:
+        raise HTTPException(status_code=400, detail=f"Please enter your {label}.")
+    if len(value) > limit:
+        raise HTTPException(status_code=400, detail=f"Use at most {limit} characters for your {label}.")
+    return value or None
+
+
+@app.post("/api/scholar/application")
+def submit_scholar_application(
+    highestQualification: Annotated[str, Form()],
+    institution: Annotated[str, Form()],
+    fieldOfStudy: Annotated[str, Form()],
+    yearsExperience: Annotated[int, Form(ge=0, le=80)],
+    currentPosition: Annotated[str, Form()],
+    document: Annotated[UploadFile, File()],
+    referenceName: Annotated[str, Form()] = "",
+    referenceContact: Annotated[str, Form()] = "",
+    authorization: str | None = Header(default=None),
+):
+    user_id = current_user_id(authorization)
+    fields = {
+        "institution": form_text(institution, "institution", 200),
+        "fieldOfStudy": form_text(fieldOfStudy, "field of study", 150),
+        "yearsExperience": yearsExperience,
+        "currentPosition": form_text(currentPosition, "current position", 150),
+        "referenceName": form_text(referenceName, "reference name", 100, required=False),
+        "referenceContact": form_text(referenceContact, "reference contact", 150, required=False),
+    }
+    qualification = form_text(highestQualification, "highest qualification", 100)
+    data = document.file.read(MAX_DOCUMENT_BYTES + 1)
+    if len(data) > MAX_DOCUMENT_BYTES:
+        raise HTTPException(status_code=400, detail="The file is larger than 5 MB.")
+    kind = next((mime for magic, mime in DOCUMENT_TYPES if data.startswith(magic)), None)
+    if not kind:
+        raise HTTPException(status_code=400, detail="Upload your degree or sanad as a PDF, JPG or PNG file.")
+    name = re.sub(r'[\x00-\x1f"\\/]', "_", document.filename or "document")[-255:]
+
+    with database("Could not save your application.") as (connection, cursor):
+        status, _ = load_scholar(cursor, user_id, lock=True)
+        if status == "ACTIVE":
+            raise HTTPException(status_code=409, detail="Your account is already approved.")
+        cursor.execute("DELETE FROM scholar_applications WHERE userId = :userId", userId=user_id)
+        columns = {**fields, "userId": user_id, "documentName": name, "documentType": kind, "document": data}
+        cursor.execute(
+            f"INSERT INTO scholar_applications ({', '.join(columns)}) "
+            f"VALUES ({', '.join(':' + c for c in columns)})",
+            columns,
+        )
+        cursor.execute(
+            "UPDATE users SET highestQualification = :qualification, accountStatus = 'PENDING', remarks = NULL "
+            "WHERE userId = :userId",
+            qualification=qualification, userId=user_id,
+        )
+        connection.commit()
+    return {"accountStatus": "PENDING"}
+
+
+# --- ADMIN ROUTES ---
+# Every route takes Depends(require_admin), which reads the role and status
+# from the database on each request. Admins are made only by create_admin.py.
+
+USERS_PAGE = 25
+
+
+def require_admin(authorization: str | None = Header(default=None)) -> int:
+    """userId of an ACTIVE admin. Anyone else logged in gets 404, as if there were no such route."""
+    user_id = current_user_id(authorization)
+    with database("Could not check your access.") as (_, cursor):
+        cursor.execute("SELECT role, accountStatus FROM users WHERE userId = :userId", userId=user_id)
+        row = cursor.fetchone()
+    if not row or row != ("ADMIN", "ACTIVE"):
+        raise HTTPException(status_code=404, detail="Not Found")
+    return user_id
+
+
+Admin = Annotated[int, Depends(require_admin)]
+
+
+class DecisionIn(BaseModel):
+    remarks: str = Field(default="", max_length=500)
+
+
+def required_reason(body: DecisionIn) -> str:
+    reason = body.remarks.strip()
+    if not reason:
+        raise HTTPException(status_code=400, detail="Please give a reason.")
+    return reason
+
+
+def lock_target(cursor, user_id: int):
+    cursor.execute(
+        "SELECT userName, email, role, accountStatus, approvalDate FROM users WHERE userId = :userId FOR UPDATE",
+        userId=user_id,
+    )
+    row = cursor.fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="That user no longer exists.")
+    return row
+
+
+def log_action(cursor, admin_id: int, user_id: int, action: str, remarks: str | None):
+    cursor.execute(
+        "INSERT INTO admin_actions (adminId, targetUserId, action, remarks) "
+        "VALUES (:adminId, :targetUserId, :action, :remarks)",
+        adminId=admin_id, targetUserId=user_id, action=action, remarks=remarks or None,
+    )
+
+
+@app.get("/api/admin/overview")
+def admin_overview(admin_id: Admin):
+    with database("Could not load the overview.") as (_, cursor):
+        cursor.execute(
+            "SELECT "
+            "COUNT(CASE WHEN role = 'LEARNER' AND accountStatus = 'ACTIVE' THEN 1 END), "
+            "COUNT(CASE WHEN role = 'SCHOLAR' AND accountStatus = 'ACTIVE' THEN 1 END), "
+            "COUNT(CASE WHEN role = 'SCHOLAR' AND accountStatus = 'PENDING' AND EXISTS "
+            "  (SELECT 1 FROM scholar_applications a WHERE a.userId = users.userId) THEN 1 END), "
+            "COUNT(CASE WHEN accountStatus = 'BLOCKED' THEN 1 END) FROM users"
+        )
+        row = cursor.fetchone()
+    return dict(zip(("learners", "scholars", "pendingApplications", "blocked"), row))
+
+
+@app.get("/api/admin/applications")
+def admin_applications(admin_id: Admin):
+    """Submitted applications waiting for a decision, oldest first."""
+    with database("Could not load the applications.") as (_, cursor):
+        cursor.execute(
+            f"SELECT u.userId, u.userName, u.email, {APPLICATION_COLUMNS} "
+            "FROM scholar_applications a JOIN users u ON u.userId = a.userId "
+            "WHERE u.role = 'SCHOLAR' AND u.accountStatus = 'PENDING' ORDER BY a.submittedAt"
+        )
+        rows = cursor.fetchall()
+    keys = ("userId", "userName", "email", *APPLICATION_KEYS)
+    return {"applications": [dict(zip(keys, row)) for row in rows]}
+
+
+@app.get("/api/admin/applications/{user_id}/document")
+def admin_document(user_id: int, admin_id: Admin):
+    with database("Could not load the document.") as (_, cursor):
+        cursor.execute(
+            "SELECT document, documentType FROM scholar_applications WHERE userId = :userId", userId=user_id
+        )
+        row = cursor.fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="No document.")
+        data, kind = row[0].read(), row[1]
+    return Response(
+        content=data,
+        media_type=kind,
+        headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "no-store", "Content-Disposition": "inline"},
+    )
+
+
+def decide(admin_id: int, user_id: int, action: str, remarks: str, background: BackgroundTasks):
+    with database("Could not save the decision.") as (connection, cursor):
+        name, email, role, status, _ = lock_target(cursor, user_id)
+        cursor.execute("SELECT COUNT(*) FROM scholar_applications WHERE userId = :userId", userId=user_id)
+        if role != "SCHOLAR" or status != "PENDING" or not cursor.fetchone()[0]:
+            raise HTTPException(status_code=409, detail="This application is not waiting for a decision.")
+        if action == "APPROVE":
+            cursor.execute(
+                "UPDATE users SET accountStatus = 'ACTIVE', approvedBy = :adminId, approvalDate = SYSTIMESTAMP, "
+                "remarks = :remarks WHERE userId = :userId",
+                adminId=admin_id, remarks=remarks or None, userId=user_id,
+            )
+            subject = "Your Mudabbir scholar account is approved"
+            text = "Your scholar account has been approved. You can now log in as a scholar."
+        else:
+            cursor.execute(
+                "UPDATE users SET accountStatus = 'REJECTED', remarks = :remarks WHERE userId = :userId",
+                remarks=remarks, userId=user_id,
+            )
+            subject = "Your Mudabbir scholar application"
+            text = f"Your application was not approved. Reason: {remarks}\n\nLog in to send it again."
+        log_action(cursor, admin_id, user_id, action, remarks)
+        connection.commit()
+    background.add_task(send_email, email, subject, f"Assalamu alaikum {name},\n\n{text}")
+    return {"detail": "Saved."}
+
+
+@app.post("/api/admin/applications/{user_id}/approve")
+def admin_approve(user_id: int, body: DecisionIn, admin_id: Admin, background: BackgroundTasks):
+    return decide(admin_id, user_id, "APPROVE", body.remarks.strip(), background)
+
+
+@app.post("/api/admin/applications/{user_id}/reject")
+def admin_reject(user_id: int, body: DecisionIn, admin_id: Admin, background: BackgroundTasks):
+    return decide(admin_id, user_id, "REJECT", required_reason(body), background)
+
+
+@app.get("/api/admin/users")
+def admin_users(
+    admin_id: Admin,
+    q: str = "",
+    role: Literal["", "LEARNER", "SCHOLAR", "ADMIN"] = "",
+    status: Literal["", "PENDING", "ACTIVE", "REJECTED", "BLOCKED"] = "",
+    offset: int = 0,
+):
+    where, params = [], {}
+    if q.strip():
+        needle = q.strip().lower()[:100].replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        where.append("(LOWER(userName) LIKE :needle ESCAPE '\\' OR LOWER(email) LIKE :needle ESCAPE '\\')")
+        params["needle"] = f"%{needle}%"
+    if role:
+        where.append("role = :userRole")
+        params["userRole"] = role
+    if status:
+        where.append("accountStatus = :userStatus")
+        params["userStatus"] = status
+    clause = f" WHERE {' AND '.join(where)}" if where else ""
+    with database("Could not load the users.") as (_, cursor):
+        cursor.execute("SELECT COUNT(*) FROM users" + clause, params)
+        total = cursor.fetchone()[0]
+        cursor.execute(
+            "SELECT userId, userName, email, role, accountStatus, regDate, remarks FROM users"
+            + clause
+            + " ORDER BY regDate DESC, userId DESC OFFSET :skip ROWS FETCH NEXT :take ROWS ONLY",
+            {**params, "skip": max(offset, 0), "take": USERS_PAGE},
+        )
+        rows = cursor.fetchall()
+    keys = ("userId", "userName", "email", "role", "accountStatus", "regDate", "remarks")
+    return {"total": total, "pageSize": USERS_PAGE, "users": [dict(zip(keys, row)) for row in rows]}
+
+
+@app.post("/api/admin/users/{user_id}/block")
+def admin_block(user_id: int, body: DecisionIn, admin_id: Admin):
+    reason = required_reason(body)
+    with database("Could not block the user.") as (connection, cursor):
+        _, _, role, status, _ = lock_target(cursor, user_id)
+        if role == "ADMIN":
+            raise HTTPException(status_code=400, detail="Admin accounts can't be blocked here.")
+        if status == "BLOCKED":
+            raise HTTPException(status_code=409, detail="This user is already blocked.")
+        cursor.execute(
+            "UPDATE users SET accountStatus = 'BLOCKED', remarks = :remarks WHERE userId = :userId",
+            remarks=reason, userId=user_id,
+        )
+        log_action(cursor, admin_id, user_id, "BLOCK", reason)
+        connection.commit()
+    return {"detail": "Saved."}
+
+
+@app.post("/api/admin/users/{user_id}/unblock")
+def admin_unblock(user_id: int, body: DecisionIn, admin_id: Admin):
+    with database("Could not unblock the user.") as (connection, cursor):
+        _, _, role, status, approved = lock_target(cursor, user_id)
+        if status != "BLOCKED":
+            raise HTTPException(status_code=409, detail="This user is not blocked.")
+        # Unblocking never skips the email code or a scholar's approval.
+        waiting = email_pending(cursor, user_id) or (role == "SCHOLAR" and approved is None)
+        cursor.execute(
+            "UPDATE users SET accountStatus = :userStatus, remarks = NULL WHERE userId = :userId",
+            userStatus="PENDING" if waiting else "ACTIVE", userId=user_id,
+        )
+        log_action(cursor, admin_id, user_id, "UNBLOCK", body.remarks.strip())
+        connection.commit()
+    return {"detail": "Saved."}
+
+
+@app.get("/api/admin/history")
+def admin_history(admin_id: Admin):
+    """The latest 100 admin actions, newest first."""
+    with database("Could not load the history.") as (_, cursor):
+        cursor.execute(
+            "SELECT h.actionId, h.action, h.remarks, h.actionAt, a.userName, t.userName, t.email "
+            "FROM admin_actions h JOIN users a ON a.userId = h.adminId JOIN users t ON t.userId = h.targetUserId "
+            "ORDER BY h.actionId DESC FETCH FIRST 100 ROWS ONLY"
+        )
+        rows = cursor.fetchall()
+    keys = ("actionId", "action", "remarks", "actionAt", "adminName", "targetName", "targetEmail")
+    return {"actions": [dict(zip(keys, row)) for row in rows]}
 
 
 # --- TEAM ROUTES ---

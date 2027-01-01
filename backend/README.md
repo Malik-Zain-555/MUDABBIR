@@ -36,3 +36,19 @@ drop their stored copy.
 To stop the free Render service sleeping (useful once auth/subjects/team routes exist), point a free uptime pinger
 (UptimeRobot, cron-job.org) at `https://<backend>.onrender.com/api/health` every 10 minutes. One always-on service
 is ~730 h/month, inside Render's 750 free hours.
+
+## Admins and scholar verification
+
+Run `database/05_scholar_verification.sql` first. Then create the first admin (there is no web route for this):
+
+```
+uv run python create_admin.py
+```
+
+It uses the database in `backend/.env`, so point that at the cloud database to create the live site's admin. Proof documents are stored in `SCHOLAR_APPLICATIONS` and served only to admins.
+
+Tests need a throwaway local database and refuse to run with a cloud wallet:
+
+```
+uv run --with pytest pytest tests
+```

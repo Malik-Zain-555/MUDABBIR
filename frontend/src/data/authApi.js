@@ -13,16 +13,17 @@ export class AuthError extends Error {
   }
 }
 
-async function request(path, { body, token, method = body ? "POST" : "GET" } = {}) {
+export async function request(path, { body, token, method = body ? "POST" : "GET", base = API } = {}) {
+  const form = body instanceof FormData; // the browser sets its own Content-Type
   let res;
   try {
-    res = await fetch(`${API}${path}`, {
+    res = await fetch(`${base}${path}`, {
       method,
       headers: {
-        ...(body ? { "Content-Type": "application/json" } : {}),
+        ...(body && !form ? { "Content-Type": "application/json" } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: body ? JSON.stringify(body) : undefined,
+      body: form ? body : body ? JSON.stringify(body) : undefined,
     });
   } catch {
     throw new AuthError(0, null); // network error / server asleep
@@ -32,15 +33,16 @@ async function request(path, { body, token, method = body ? "POST" : "GET" } = {
   return data;
 }
 
-export const signup = (form) =>
+export const signup = (form, role) =>
   request("/signup", {
-    body: { userName: form.userName.trim(), email: form.email.trim().toLowerCase(), password: form.password },
+    body: { userName: form.userName.trim(), email: form.email.trim().toLowerCase(), password: form.password, role },
   });
 
 export const login = (form) =>
   request("/login", { body: { email: form.email.trim().toLowerCase(), password: form.password } });
 
-export const googleLogin = (credential) => request("/google", { body: { credential } });
+// `role` only matters when Google creates a new account.
+export const googleLogin = (credential, role) => request("/google", { body: { credential, role } });
 
 export const fetchMe = (token) => request("/me", { token });
 

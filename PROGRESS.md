@@ -23,6 +23,7 @@ Update it in the same PR as the work:
 - Quran reader: Surah and Parah modes, verse and Mushaf views, Urdu and English, deep links
 - Accounts: email and Google sign-in, email verification, password reset, profile
 - Landing page
+- Learner or Scholar sign-up, scholar verification and the admin dashboard (on a branch, not merged yet)
 - UI for Subjects, MCC and Khutbaat, on mock data
 - Shared design system
 - Subject research: The Angels, Ar-Risalah
@@ -52,7 +53,8 @@ Update it in the same PR as the work:
 ### Part 2
 
 - [ ] Connect Subjects, MCC and Khutbaat to the database
-- [ ] Scholar and admin panels
+- [x] Admin dashboard and scholar verification
+- [ ] Scholar panel, and course and content controls for admins
 - [ ] Semantic search and ranking of ayaat
 - [ ] AI-generated summaries and khutbaat, with citations
 - [ ] Graded assessments, course progress and certificates
@@ -60,7 +62,7 @@ Update it in the same PR as the work:
 
 ## Known gaps
 
-- There are no automated tests.
+- The only automated tests cover accounts, scholar verification and the admin routes (`backend/tests/`).
 - Subjects, MCC and Khutbaat show mock data, including sample scholar names and reviews.
 - The backend sleeps on Render's free plan, so the first login after a quiet period is slow.
 
@@ -70,6 +72,7 @@ Newest first. One row per merged PR or notable change. PR dates are GitHub merge
 
 | Date | Change | PR |
 |---|---|---|
+| 2027-01-01 | Learner or Scholar sign-up, scholar verification and admin dashboard; run `05_scholar_verification.sql` before deploying | |
 | 2026-12-31 | Company renamed to TrioAI Solutions (page now at `/trio-ai`); photo carousel and five service cards | |
 | 2026-12-29 | Angels summary no longer mentions the internal research sheet | |
 | 2026-12-27 | English, Urdu and Arabic summaries for all six subjects (mock data) | |

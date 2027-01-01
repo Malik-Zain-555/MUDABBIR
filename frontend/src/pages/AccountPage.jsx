@@ -8,7 +8,7 @@ import { LoadingState } from "../components/ui/StatusMessage";
 import { btnOutline, btnPrimary, chip, surfaceCard } from "../components/ui/classes";
 import ProfileForm from "../components/account/ProfileForm";
 import PasswordForm from "../components/account/PasswordForm";
-import { accountText as t, AUTH_PATHS } from "../data/authData";
+import { accountText as t, APPLICATION_PATH, AUTH_PATHS, needsApproval } from "../data/authData";
 import { AuthError, clearAuth, getAuth, getProfile, saveAuth } from "../data/authApi";
 
 const memberSince = (iso) =>
@@ -28,6 +28,8 @@ export default function AccountPage() {
 
   useEffect(() => {
     if (!auth) return;
+    // The profile routes are for approved accounts; asking would log a waiting scholar out.
+    if (needsApproval(auth.user)) return window.location.replace(APPLICATION_PATH);
     let cancelled = false;
     getProfile(auth.token)
       .then((p) => !cancelled && setProfile(p))
@@ -53,6 +55,7 @@ export default function AccountPage() {
       userName: saved.userName,
       email: saved.email,
       role: saved.role,
+      accountStatus: auth.user.accountStatus,
       prefferedLanguage: saved.prefferedLanguage,
     };
     saveAuth({ token: auth.token, user });

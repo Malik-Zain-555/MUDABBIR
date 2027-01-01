@@ -5,6 +5,8 @@ import MccPage from "./pages/MccPage";
 import KhutbaatPage from "./pages/KhutbaatPage";
 import AuthPage from "./pages/AuthPage";
 import AccountPage from "./pages/AccountPage";
+import AdminPage from "./pages/AdminPage";
+import ScholarApplicationPage from "./pages/ScholarApplicationPage";
 import CodevoraPage from "./pages/CodevoraPage";
 import CodevoraProjectPage from "./pages/CodevoraProjectPage";
 
@@ -21,6 +23,8 @@ const routes = {
   "/forgot-password": AuthPage,
   "/reset-password": AuthPage,
   "/account": AccountPage,
+  "/scholar-application": ScholarApplicationPage,
+  "/admin": AdminPage,
   "/trio-ai": CodevoraPage,
   "/trio-ai/project": CodevoraProjectPage,
 };

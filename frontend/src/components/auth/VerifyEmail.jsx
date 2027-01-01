@@ -4,8 +4,8 @@ import CodeInput from "./CodeInput";
 import { SubmitButton } from "./AuthLayout";
 import { btnPrimary } from "../ui/classes";
 import { focusRing } from "../ui/motion";
-import { AUTH_PATHS, CODE_LENGTH, RESEND_SECONDS, authText } from "../../data/authData";
-import { AuthError, errorMessage, resendCode, verifyEmail } from "../../data/authApi";
+import { AUTH_PATHS, CODE_LENGTH, RESEND_SECONDS, authText, needsApproval } from "../../data/authData";
+import { AuthError, errorMessage, getAuth, resendCode, verifyEmail } from "../../data/authApi";
 
 const EMPTY = Array(CODE_LENGTH).fill("");
 
@@ -38,7 +38,7 @@ export default function VerifyEmail({ email, justSent, verified, onVerified, onC
         <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-sage-tint text-emerald-deep">
           <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
         </span>
-        <p className="text-sm text-ink/75">{v.message}</p>
+        <p className="text-sm text-ink/75">{needsApproval(getAuth()?.user) ? v.scholarMessage : v.message}</p>
         <button type="button" onClick={onContinue} className={`${btnPrimary} mt-6 w-full py-3`} autoFocus>
           {v.continue}
         </button>
